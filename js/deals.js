@@ -86,7 +86,7 @@ export function dealsPanel({onAdd,isAdded=()=>false,onCart=()=>{}}){
   for(const g of GROUPS){const b=btn(g.name,()=>{selected=g.id;render();});if(g.id===selected)b.setAttribute('aria-current','true');groups.append(b);}panel.append(groups);
   const g=GROUPS.find(v=>v.id===selected),s=cache.get(g.id);
   panel.append(add(el('div','','row'),btn('Actualiser cette famille',()=>refresh([g]),running),btn('Actualiser les 6 familles',()=>refresh(GROUPS),running),btn('Exporter les aubaines JSON',download,!cache.size)));
-  panel.append(el('p',publishedStatus));
+  panel.append(el('p',publishedStatus),el('small','À venir : cette API ne fournit pas les dates de validité des circulaires futures.'),add(el('p'),safeLink('Consulter les circulaires à venir','https://www.circulairesquebec.com/deals?period=preview')));
   if(notice)panel.append(add(el('p',notice),));
   panel.append(el('h3',g.name),el('small','Indice maison : 3/3 ≥ 20 % sous la médiane; 2/3 ≥ 10 %; 1/3 > 0 %; 0/3 sinon. Au moins cinq dates comparables. — : historique insuffisant ou relevé ancien.'));
   if(!s){panel.append(el('p','Aucun instantané. Actualiser cette famille pour interroger épiceries.ca.'));return;}
