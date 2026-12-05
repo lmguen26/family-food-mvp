@@ -54,7 +54,9 @@ async function refreshGroup(g){
    if(c.selected){
     const p=c.selected;let comparison=null,comparisonError=false;
     try{const d=await request({endpoint:'product',id:p.id});if(d.id!==p.id)throw new Error('Identifiant différent');comparison=compare(d.prices,p);}catch{comparisonError=true;}
-    items.push({label,query:q,product:p,ranked:c.ranked,matched:c.matched,comparison,comparisonError});
+    let history=null;
+    try{const d=await request({endpoint:'history',id:p.id,store:p.store,from:new Date(Date.now()-365*86400000).toISOString().slice(0,10),limit:'100'});history=historyStats(d.history,p,p.store);}catch{/* absence d'historique : indicateur neutre */}
+    items.push({label,query:q,product:p,ranked:c.ranked,matched:c.matched,comparison,comparisonError,history});
    }
   }catch(e){
    errors.push(label+' : '+e.message);
