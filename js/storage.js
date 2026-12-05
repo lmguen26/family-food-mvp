@@ -5,7 +5,7 @@ export function temporary(){backend='memory';}
 function bounded(p,ms=3000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Délai de stockage dépassé')),ms);})]).finally(()=>clearTimeout(timer));}
 export async function open(){
  try{
- db=await bounded(new Promise((resolve,reject)=>{const r=indexedDB.open('family-food',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||new Error('IndexedDB indisponible'));r.onblocked=()=>reject(new Error('Fermer les autres onglets.'));}));
+ db=await bounded(new Promise((resolve,reject)=>{const r=indexedDB.open(location.pathname.includes('/v04/')?'family-food-preview-v04':'family-food',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||new Error('IndexedDB indisponible'));r.onblocked=()=>reject(new Error('Fermer les autres onglets.'));}));
  const state=await bounded(new Promise((resolve,reject)=>{const r=db.transaction('state').objectStore('state').get('current');r.onsuccess=()=>{try{resolve(r.result===undefined?emptyState():validateState(r.result));}catch(e){reject(e);}};r.onerror=()=>reject(r.error);}));
  backend='IndexedDB';return state;
  }catch(e){backend='memory';throw e;}

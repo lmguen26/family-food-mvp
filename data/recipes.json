@@ -110,5 +110,221 @@
     ],
     "time": "5 h",
     "file": "chili.cook"
+  },
+  {
+    "id": "tacos-poisson",
+    "name": "Tacos de morue",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "35 min",
+    "file": "tacos-poisson.cook"
+  },
+  {
+    "id": "carnitas",
+    "name": "Carnitas de porc",
+    "equipment": [
+      "Mijoteuse",
+      "Four Ninja"
+    ],
+    "time": "8 h",
+    "file": "carnitas.cook"
+  },
+  {
+    "id": "quesadilla",
+    "name": "Quesadillas aux haricots",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "25 min",
+    "file": "quesadilla.cook"
+  },
+  {
+    "id": "fajitas",
+    "name": "Fajitas de poulet",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "35 min",
+    "file": "fajitas.cook"
+  },
+  {
+    "id": "riz-crevettes",
+    "name": "Riz sauté aux crevettes",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "35 min",
+    "file": "riz-crevettes.cook"
+  },
+  {
+    "id": "poulet-gingembre",
+    "name": "Poulet gingembre et soya",
+    "equipment": [
+      "Four Ninja",
+      "Thermomix 1"
+    ],
+    "time": "40 min",
+    "file": "poulet-gingembre.cook"
+  },
+  {
+    "id": "tofu-coco",
+    "name": "Tofu au lait de coco",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "35 min",
+    "file": "tofu-coco.cook"
+  },
+  {
+    "id": "curry-pois",
+    "name": "Curry de pois chiches",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "35 min",
+    "file": "curry-pois.cook"
+  },
+  {
+    "id": "curry-poulet",
+    "name": "Poulet au cari et coco",
+    "equipment": [
+      "Four Ninja",
+      "Thermomix 1"
+    ],
+    "time": "45 min",
+    "file": "curry-poulet.cook"
+  },
+  {
+    "id": "chou-cari",
+    "name": "Chou-fleur rôti et lentilles",
+    "equipment": [
+      "Four Ninja",
+      "Thermomix 1"
+    ],
+    "time": "40 min",
+    "file": "chou-cari.cook"
+  },
+  {
+    "id": "pates-boeuf",
+    "name": "Pâtes sauce bolognaise",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "45 min",
+    "file": "pates-boeuf.cook"
+  },
+  {
+    "id": "pates-crevettes",
+    "name": "Pâtes aux crevettes citronnées",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "30 min",
+    "file": "pates-crevettes.cook"
+  },
+  {
+    "id": "gratin-courgette",
+    "name": "Gratin de courgettes et mozzarella",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "40 min",
+    "file": "gratin-courgette.cook"
+  },
+  {
+    "id": "porc-patates",
+    "name": "Filet de porc et pommes de terre",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "45 min",
+    "file": "porc-patates.cook"
+  },
+  {
+    "id": "cuisses-roti",
+    "name": "Cuisses de poulet rôties",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "55 min",
+    "file": "cuisses-roti.cook"
+  },
+  {
+    "id": "burgers",
+    "name": "Burgers maison",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "30 min",
+    "file": "burgers.cook"
+  },
+  {
+    "id": "omelette",
+    "name": "Omelette aux champignons",
+    "equipment": [],
+    "time": "20 min",
+    "file": "omelette.cook"
+  },
+  {
+    "id": "salade-feta",
+    "name": "Salade de pois chiches et feta",
+    "equipment": [],
+    "time": "20 min",
+    "file": "salade-feta.cook"
+  },
+  {
+    "id": "saumon-feta",
+    "name": "Saumon et légumes méditerranéens",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "40 min",
+    "file": "saumon-feta.cook"
+  },
+  {
+    "id": "morue-tomate",
+    "name": "Morue aux tomates et pommes de terre",
+    "equipment": [
+      "Four Ninja"
+    ],
+    "time": "45 min",
+    "file": "morue-tomate.cook"
+  },
+  {
+    "id": "soupe-lentilles",
+    "name": "Soupe de lentilles et carottes",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "35 min",
+    "file": "soupe-lentilles.cook"
+  },
+  {
+    "id": "soupe-poulet",
+    "name": "Soupe poulet et nouilles",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "40 min",
+    "file": "soupe-poulet.cook"
+  },
+  {
+    "id": "riz-oeufs",
+    "name": "Riz aux œufs et légumes",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "25 min",
+    "file": "riz-oeufs.cook"
+  },
+  {
+    "id": "porc-mijote",
+    "name": "Porc mijoté aux carottes",
+    "equipment": [
+      "Mijoteuse"
+    ],
+    "time": "8 h",
+    "file": "porc-mijote.cook"
   }
 ]
