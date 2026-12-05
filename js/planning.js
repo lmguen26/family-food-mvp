@@ -75,3 +75,21 @@ export function mergeCart(cart,rows){
  if(rows.some(r=>r.need>0&&completed.has('plan:'+r.id)))throw Error('Des achats générés sont déjà cochés. Vérifier le stock et retirer ces lignes avant de régénérer.');
  return [...manual,...rows.filter(r=>r.need>0).map(r=>({id:'plan:'+r.id,name:r.name,qty:formatQty(r.unit==='unité'?Math.ceil(r.need):Math.ceil(r.need*100)/100,r.unit),done:false}))];
 }
+
+export function proposeOptions(catalog,opts={}){
+ const {menus={},portions=4,groups=[],stocks=[],count=7,maxMinutes=480,now=Date.now()}=opts;
+ const base=propose(catalog,opts),offers=offerIndex(groups,catalog,now),stock=stockIndex(stocks,catalog);
+ const used=new Set(Object.values(menus));
+ for(const r of catalog.recipes.filter(r=>used.has(r.name)))for(const i of scale(r,portions))stock.known.set(i.id,Math.max(0,(stock.known.get(i.id)||0)-i.qty));
+ const ranked=catalog.recipes.filter(r=>!used.has(r.name)&&r.minutes<=maxMinutes).map(r=>evaluate(r,catalog,portions,offers,stock)).sort((a,b)=>b.score-a.score||a.recipe.minutes-b.recipe.minutes||a.recipe.id.localeCompare(b.recipe.id));
+ return {...base,days:base.meals.map((m,index)=>{
+  const options=[m];const offset=ranked.length?index%ranked.length:0;
+  const rotated=[...ranked.slice(offset),...ranked.slice(0,offset)];
+  for(const v of [...rotated.filter(v=>v.recipe.protein!==m.recipe.protein),...rotated]){if(options.length>=3)break;if(!options.some(o=>o.recipe.id===v.recipe.id))options.push(v);}
+  return {day:m.day,options};
+ })};
+}
+export function reviewedRequirements(rows,review){
+ if(!rows.every(r=>review[r.id]?.confirmed===true&&typeof review[r.id].stock==='number'&&Number.isFinite(review[r.id].stock)&&review[r.id].stock>=0))throw Error('Valider chaque ingrédient avant de préparer la commande.');
+ return rows.map(r=>({...r,stock:review[r.id].stock,need:Math.max(0,r.qty-review[r.id].stock),uncertain:false}));
+}
