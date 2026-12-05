@@ -70,5 +70,6 @@ export function mergeCart(cart,rows){
  // Existing manual or completed entries are never overwritten. Stable generated IDs prevent duplicate generation.
  const manual=cart.filter(x=>!x.id.startsWith('plan:')||x.done);
  const completed=new Set(manual.filter(x=>x.done).map(x=>x.id));
- return [...manual,...rows.filter(r=>r.need>0&&!completed.has('plan:'+r.id)).map(r=>({id:'plan:'+r.id,name:r.name,qty:formatQty(r.unit==='unité'?Math.ceil(r.need):Math.ceil(r.need*100)/100,r.unit),done:false}))];
+ if(rows.some(r=>r.need>0&&completed.has('plan:'+r.id)))throw Error('Des achats générés sont déjà cochés. Vérifier le stock et retirer ces lignes avant de régénérer.');
+ return [...manual,...rows.filter(r=>r.need>0).map(r=>({id:'plan:'+r.id,name:r.name,qty:formatQty(r.unit==='unité'?Math.ceil(r.need):Math.ceil(r.need*100)/100,r.unit),done:false}))];
 }
