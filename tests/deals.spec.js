@@ -19,7 +19,7 @@ test('aubaines : présélection, comparaison Maxi, cache persistant et ajout à 
  await expect(page.getByText(/Écart vs Maxi/)).toBeVisible();
  await expect(page.getByRole('button',{name:'Actualiser cette famille',exact:true})).toBeEnabled();
  await page.getByRole('button',{name:'Analyser l’historique'}).click();
- await expect(page.getByText(/médiane/)).toBeVisible();
+ await expect(page.locator('.deal-details').getByText(/Historique IGA : médiane/)).toBeVisible();
  await page.getByRole('button',{name:'Ajouter à l’épicerie'}).click();
  await expect(page.getByRole('button',{name:'✓ Dans la liste'})).toBeDisabled();
  await page.getByRole('button',{name:'Voir l’épicerie'}).click();
