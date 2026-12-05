@@ -3,7 +3,7 @@ import {search} from './api.js?v=011';
 import {dealsPanel,getPlanningGroups} from './deals.js?v=031';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
 import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
-import * as storage from './storage.js?v=011';
+import * as storage from './storage.js?v=041';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Aubaines','Recettes','Menu','Épicerie','Inventaire'];
 let state=emptyState(),tab='Menu',recipes=[],ready=false,writing=false,loading=false;
@@ -146,5 +146,5 @@ function settings(){
  try{state=await storage.open();}catch(e){storage.temporary();msg('Stockage inaccessible : '+e.message+' — mode temporaire.');}
  ready=true;render();
  try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');const plan=await fetch('./data/planning.json',{signal:controller.signal});if(!plan.ok)throw Error('Catalogue de planification HTTP '+plan.status);catalog=validateCatalog(await plan.json());}finally{clearTimeout(timeout);}}catch(e){msg('Catalogue indisponible : '+e.message);}render();
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
+ if(!location.pathname.includes('/v04/')&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
 })().catch(e=>{msg('Erreur de démarrage : '+e.message);});
