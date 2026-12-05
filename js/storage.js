@@ -1,4 +1,4 @@
-import {emptyState,validateState} from './core.js?v=011';
+import {emptyState,validateState} from './core.js?v=032';
 let db,backend='opening';
 export const mode=()=>backend;
 export function temporary(){backend='memory';}
