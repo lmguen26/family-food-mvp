@@ -106,7 +106,7 @@ function menuView(){
   s.append(button('Enregistrer les portions',()=>change(st=>{st.portions=Number(portions.value);})));
   const req=requirements(catalog,state.menus,state.portions,state.stocks);
   if(req.unrecognized.length)s.append(el('small','Repas hors catalogue : '+req.unrecognized.join(', ')+' — ajouter leurs ingrédients manuellement.'));
-  if(req.rows.length)s.append(el('small','Les quantités en sacs ou formats inconnus ne sont pas déduites automatiquement. Ajuster la liste selon ce que vous avez.'),button('Préparer la liste d’épicerie',async()=>{if(!confirm('Calculer les besoins selon le stock connu et remplacer les lignes de menu non cochées ? Les achats manuels restent.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows);});navigate('Épicerie');},'primary'));
+  if(req.rows.length)s.append(el('small','Les quantités en sacs ou formats inconnus ne sont pas déduites automatiquement. Ajuster la liste selon ce que vous avez.'),button('Préparer la liste d’épicerie',async()=>{if(!confirm('Calculer les besoins selon le stock connu et remplacer les lignes de menu non cochées ? Les achats manuels restent.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows.filter(r=>r.id!=='eau'));});navigate('Épicerie');},'primary'));
   if(Object.keys(state.menus).length)s.append(button('Nouvelle semaine',async()=>{if(confirm('Effacer le menu actuel ? La liste d’épicerie et l’inventaire restent.'))await change(st=>{st.menus={};});}));
  }
  return s;
