@@ -2,7 +2,7 @@ import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './c
 import {search} from './api.js?v=011';
 import {dealsPanel,getPlanningGroups} from './deals.js?v=031';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
-import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=030';
+import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
 import * as storage from './storage.js?v=011';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Accueil','Aubaines','Rabais','Recettes','Menus','Épicerie','Stocks','Cuisine','Paramètres'];
