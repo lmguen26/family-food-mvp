@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "cart",
+    "stocks",
+    "favorites",
+    "menus",
+    "portions"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "portions": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "cart": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/cart"
+      }
+    },
+    "stocks": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/stock"
+      }
+    },
+    "favorites": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/favorite"
+      }
+    },
+    "menus": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "Lundi",
+          "Mardi",
+          "Mercredi",
+          "Jeudi",
+          "Vendredi",
+          "Samedi",
+          "Dimanche"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+    },
+    "cart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "qty",
+        "done"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "qty": {
+          "$ref": "#/$defs/text"
+        },
+        "done": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "qty",
+        "place"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "qty": {
+          "$ref": "#/$defs/text"
+        },
+        "place": {
+          "enum": [
+            "Réfrigérateur",
+            "Congélateur",
+            "Garde-manger"
+          ]
+        }
+      }
+    },
+    "favorite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

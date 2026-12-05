@@ -1,0 +1,31 @@
+[
+  {
+    "id": "dahl",
+    "name": "Dahl de lentilles",
+    "equipment": [
+      "Thermomix 1"
+    ],
+    "time": "35 min",
+    "file": "dahl.cook"
+  },
+  {
+    "id": "poulet",
+    "name": "Poulet au citron",
+    "equipment": [
+      "Thermomix 2",
+      "Four Ninja"
+    ],
+    "time": "40 min",
+    "file": "poulet.cook"
+  },
+  {
+    "id": "porc",
+    "name": "Porc effiloché",
+    "equipment": [
+      "Mijoteuse",
+      "Four Ninja"
+    ],
+    "time": "8 h",
+    "file": "porc.cook"
+  }
+]

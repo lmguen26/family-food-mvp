@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {emptyState,validateState,searchParams,parseSearch,listText} from '../js/core.js';
+test('backup round trip',()=>assert.deepEqual(validateState(JSON.parse(JSON.stringify(emptyState()))),emptyState()));
+test('reject invalid quantities, duplicates, unexpected fields',()=>{let s=emptyState();s.cart=[{id:'1',name:'Lait',qty:'2 L',done:false},{id:'1',name:'Lait',qty:'1 L',done:false}];assert.throws(()=>validateState(s));assert.throws(()=>validateState({...emptyState(),portions:0}));assert.throws(()=>validateState({...emptyState(),secret:'x'}));});
+test('search filters encode',()=>{let p=searchParams({q:' yogourt grec ',store:'maxi'});assert.equal(p.get('q'),'yogourt grec');assert.equal(p.get('discounted'),'true');assert.equal(p.get('store'),'maxi');assert.throws(()=>searchParams({q:'a'}));assert.throws(()=>searchParams({discounted:false}));});
+test('validate API response',()=>{assert.equal(parseSearch({ok:true,data:{results:[{id:'a',name:'Lait',price:4.99,store:'maxi'}],hasMore:true}}).results[0].price,4.99);assert.throws(()=>parseSearch({ok:false}));assert.throws(()=>parseSearch({ok:true,data:{results:[{id:'a',name:'Lait',price:null,store:'maxi'}]}}));});
+test('shopping list omits checked items',()=>assert.equal(listText([{name:'Lait',qty:'2 L',done:false},{name:'Riz',qty:'1 kg',done:true}]),'2 L — Lait'));
