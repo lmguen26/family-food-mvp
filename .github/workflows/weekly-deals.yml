@@ -1,7 +1,8 @@
 name: Aubaines hebdomadaires
 on:
   schedule:
-    - cron: '0 14 * * 4'
+    - cron: '0 14 * * 2' # vérification anticipée le mardi
+    - cron: '0 14 * * 4' # actualisation le jeudi
   workflow_dispatch:
   push:
     branches: [main]

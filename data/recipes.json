@@ -27,5 +27,88 @@
     ],
     "time": "8 h",
     "file": "porc.cook"
+  },
+  {
+    "id": "chipotle",
+    "name": "Bols de poulet chipotle",
+    "equipment": [
+      "Thermomix 1",
+      "Thermomix 2",
+      "Four Ninja"
+    ],
+    "time": "45 min",
+    "file": "chipotle.cook"
+  },
+  {
+    "id": "cambozola",
+    "name": "Nouilles au poulet et cambozola",
+    "equipment": [
+      "Thermomix 1",
+      "Thermomix 2",
+      "Four Ninja"
+    ],
+    "time": "45 min",
+    "file": "cambozola.cook"
+  },
+  {
+    "id": "poke",
+    "name": "Poké bowl aux crevettes",
+    "equipment": [
+      "Thermomix 1",
+      "Thermomix 2",
+      "Four Ninja"
+    ],
+    "time": "40 min",
+    "file": "poke.cook"
+  },
+  {
+    "id": "burritos",
+    "name": "Burritos au bœuf",
+    "equipment": [
+      "Thermomix 1",
+      "Four Ninja"
+    ],
+    "time": "45 min",
+    "file": "burritos.cook"
+  },
+  {
+    "id": "saumon",
+    "name": "Saumon à l’aneth et légumes",
+    "equipment": [
+      "Thermomix 1",
+      "Four Ninja"
+    ],
+    "time": "35 min",
+    "file": "saumon.cook"
+  },
+  {
+    "id": "pizzaiola",
+    "name": "Poulet pizzaiola",
+    "equipment": [
+      "Thermomix 1",
+      "Four Ninja"
+    ],
+    "time": "45 min",
+    "file": "pizzaiola.cook"
+  },
+  {
+    "id": "tofu",
+    "name": "Tofu et brocoli, riz au soya",
+    "equipment": [
+      "Thermomix 1",
+      "Four Ninja"
+    ],
+    "time": "35 min",
+    "file": "tofu.cook"
+  },
+  {
+    "id": "chili",
+    "name": "Chili de haricots et bœuf",
+    "equipment": [
+      "Thermomix 1",
+      "Mijoteuse"
+    ],
+    "time": "5 h",
+    "file": "chili.cook"
   }
 ]
