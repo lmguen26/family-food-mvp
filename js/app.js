@@ -1,6 +1,6 @@
-import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText} from './core.js';
-import {search} from './api.js';
-import * as storage from './storage.js';
+import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=011';
+import {search} from './api.js?v=011';
+import * as storage from './storage.js?v=011';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Accueil','Rabais','Recettes','Menus','Épicerie','Stocks','Cuisine','Paramètres'];
 let state=emptyState(),tab='Accueil',recipes=[],ready=false,writing=false,loading=false;
@@ -16,17 +16,17 @@ const section=t=>add(el('section'),el('h2',t));
 const link=(t,url)=>{const a=el('a',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
 const submit=(form,t,action)=>{const b=el('button',t,'primary');b.type='submit';form.append(b);form.onsubmit=async e=>{e.preventDefault();try{await action();}catch(err){msg(err.message||'Erreur inattendue.');}};return form;};
 const money=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
-const uid=()=>crypto.randomUUID();
+const uid=()=>globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
 async function change(fn){
  if(!ready)throw new Error('Stockage indisponible.');if(writing)throw new Error('Enregistrement en cours.');
- writing=true;try{const next=structuredClone(state);fn(next);await storage.save(next);state=next;render();msg('Enregistré sur cet appareil.');}finally{writing=false;}
+ writing=true;try{const next=clone(state);fn(next);await storage.save(next);state=next;render();msg(storage.mode()==='memory'?'Session temporaire : exporter JSON avant de fermer.':'Enregistré sur cet appareil.');}finally{writing=false;}
 }
 function navigate(t){tab=t;msg('');render();}
 function render(){
  nav.replaceChildren();for(const t of sections){const b=button(t,()=>navigate(t));if(t===tab)b.setAttribute('aria-current','page');nav.append(b);}
  main.replaceChildren();if(!ready){main.append(el('p','Chargement ou stockage local indisponible.'));return;}
  const views={Accueil:home,Rabais:deals,Recettes:recipeView,Menus:menuView,Épicerie:cartView,Stocks:stockView,Cuisine:cookView,Paramètres:settings};
- main.append(views[tab]());
+ if(storage.mode()==='memory')main.append(el('p','Mode temporaire : stockage inaccessible. Aucune ancienne donnée n’est effacée. Exporter la session avant de fermer.','panel'));main.append(views[tab]());
 }
 function home(){
  const s=section('Cette semaine'),tiles=el('div','','tiles');
@@ -35,7 +35,7 @@ function home(){
 }
 async function runSearch(offset=0){
  if(loading)return;loading=true;const opts={...filters,offset};filters=opts;results=null;render();msg('Recherche auprès d’épiceries.ca…');
- try{results=await search(opts);msg(results.results.length?'Résultats reçus. Prix indicatifs.':'Aucun résultat.');}
+ try{results=await search(opts);msg((results.results.length?'Résultats reçus. Prix indicatifs.':'Aucun résultat.')+(results.rejected?' '+results.rejected+' produit(s) ignoré(s) : données invalides.':''));}
  catch(e){msg('API indisponible ou réponse invalide : '+e.message+' — réessayer.');}
  finally{loading=false;if(tab==='Rabais')render();}
 }
@@ -47,6 +47,7 @@ function deals(){
  submit(form,loading?'Recherche…':'Rechercher',()=>{filters={q:q.value,store:store.value,discounted:check.checked,offset:0};return runSearch();});
  form.querySelector('button').disabled=loading;
  add(s,form,el('small','Le filtre ne représente pas tout l’assortiment du magasin. Prix indicatifs, à vérifier chez le détaillant.'));
+ add(s,add(el('p'),link('Tester la recherche directement sur épiceries.ca','https://epiceries.ca/api?endpoint=search&'+new URLSearchParams({q:filters.q||'poulet',limit:'2',pretty:'1'}).toString())));
  if(results){
   for(const p of results.results){
    const a=add(el('article'),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('small',p.unitPrice?.raw&&typeof p.unitPrice.raw==='string'?p.unitPrice.raw:'Prix unitaire non précisé'),el('p',p.updated?'Relevé : '+p.updated.slice(0,10):'Date de relevé inconnue'));
@@ -95,9 +96,15 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.1.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?'))await change(st=>Object.assign(st,next));}));
  return s;
 }
-(async()=>{render();try{state=await storage.open();ready=true;}catch(e){msg('Impossible d’ouvrir les données locales : '+e.message);return;}try{const res=await fetch('./data/recipes.json');if(!res.ok)throw new Error('Catalogue indisponible');recipes=await res.json();}catch(e){msg(e.message);}render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+(async()=>{
+ window.cuisineStarted=true;render();
+ try{state=await storage.open();}catch(e){storage.temporary();msg('Stockage inaccessible : '+e.message+' — mode temporaire.');}
+ ready=true;render();
+ try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');}finally{clearTimeout(timeout);}}catch(e){recipes=[];msg('Catalogue indisponible : '+e.message);}render();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
+})().catch(e=>{msg('Erreur de démarrage : '+e.message);});
