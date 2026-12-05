@@ -1,4 +1,16 @@
 import {GROUPS,SOURCE,TTL,STORES,candidates,unitPrice,compare,historyStats} from './deals-core.js?v=020';
+import {validateWeekly,preferPublished,snapshotURL,WEEKLY_TTL} from './weekly.js?v=021';
+let publishedStatus='Recherche du fichier hebdomadaire…';
+async function loadPublished(){
+ try{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  let data;
+  try{const res=await fetch(snapshotURL(location.hostname),{signal:controller.signal,cache:'no-cache'});if(!res.ok)throw new Error('HTTP '+res.status);data=validateWeekly(await res.json());}finally{clearTimeout(timer);}
+  for(const s of data.groups)if(preferPublished(cache.get(s.id),s))await persist(s);
+  publishedStatus='Instantané hebdomadaire du '+new Date(data.generatedAt).toLocaleString('fr-CA')+' · '+data.groups.reduce((n,g)=>n+g.items.length,0)+' pistes.';
+ }catch{publishedStatus='Fichier hebdomadaire indisponible : cache local et actualisation manuelle disponibles.';}
+ renderCurrent?.();
+}
 const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
 const add=(parent,...children)=>{parent.append(...children);return parent;};
 const money=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
@@ -19,6 +31,7 @@ async function load(){
   for(const s of rows)if(s.version===1&&GROUPS.some(g=>g.id===s.id)&&Array.isArray(s.items)&&!cache.has(s.id))cache.set(s.id,s);
  }catch{notice='Cache persistant inaccessible : les résultats restent disponibles durant cette session.';}
  renderCurrent?.();
+ await loadPublished();
 }
 async function persist(s){
  cache.set(s.id,s);if(!db)return;
@@ -44,7 +57,7 @@ async function refreshGroup(g){
   }
  }
  // Un échec partiel ne remplace pas silencieusement des données précédentes.
- const snapshot={version:1,id:g.id,updatedAt:new Date().toISOString(),items,errors,truncated,queryCount:g.queries.length};
+ const snapshot={version:1,id:g.id,origin:'manual',updatedAt:new Date().toISOString(),items,errors,truncated,queryCount:g.queries.length};
  await persist(snapshot);notice=g.name+' — '+items.length+' résultat(s) retenu(s).'+(errors.length?' '+errors.length+' requête(s) en erreur.':'');renderCurrent?.();
 }
 async function refresh(groups){
@@ -66,15 +79,16 @@ export function dealsPanel({onAdd}){
   for(const g of GROUPS){const b=btn(g.name,()=>{selected=g.id;render();});if(g.id===selected)b.setAttribute('aria-current','true');groups.append(b);}panel.append(groups);
   const g=GROUPS.find(v=>v.id===selected),s=cache.get(g.id);
   panel.append(add(el('div','','row'),btn('Actualiser cette famille',()=>refresh([g]),running),btn('Actualiser les 6 familles',()=>refresh(GROUPS),running),btn('Exporter les aubaines JSON',download,!cache.size)));
+  panel.append(el('p',publishedStatus));
   if(notice)panel.append(add(el('p',notice),));
   panel.append(el('h3',g.name));
   if(!s){panel.append(el('p','Aucun instantané. Actualiser cette famille pour interroger épiceries.ca.'));return;}
   const age=Date.now()-Date.parse(s.updatedAt);
-  panel.append(el('small','Requêtes effectuées : '+new Date(s.updatedAt).toLocaleString('fr-CA')+(age>TTL?' · Cache ancien, actualiser.':' · Cache local (24 h).')+' · '+s.items.length+'/'+s.queryCount+' pistes. '+(s.truncated?s.truncated+' recherche(s) limitées à 100 résultats.':'')));
+  panel.append(el('small','Requêtes effectuées : '+new Date(s.updatedAt).toLocaleString('fr-CA')+(s.origin==='weekly'?' · Précalcul hebdomadaire.':' · Actualisation locale.')+(age>(s.origin==='weekly'?WEEKLY_TTL:TTL)?' · Cache ancien, actualiser.':'')+' · '+s.items.length+'/'+s.queryCount+' pistes. '+(s.truncated?s.truncated+' recherche(s) limitées à 100 résultats.':'')));
   if(s.errors.length)panel.append(el('p','Couverture partielle : '+s.errors.join(' ; ')));
   if(!s.items.length)panel.append(el('p','Aucune promotion retenue parmi les résultats disponibles.'));
   for(const item of s.items){
-   const p=item.product,u=unitPrice(p),c=item.comparison,key=p.id+':'+p.updated,history=details.get(key);
+   const p=item.product,u=unitPrice(p),c=item.comparison,key=p.id+':'+p.updated,history=details.get(key)||(item.history?{stats:item.history}:null);
    const a=add(el('article'),el('small',item.label+(item.stale?' · Ancien relevé':'')),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('p',unit(u)),el('small',(item.ranked?'Prix unitaire le plus bas parmi les résultats ciblés.':'Non classé : unité comparable absente.')+' '+item.matched+' résultat(s) admissible(s).'),el('p','Relevé : '+(p.updated||'inconnu')));
    if(c?.rows.length){
     a.append(el('h4','Comparaison du même produit'));
