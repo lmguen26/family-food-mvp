@@ -1,3 +1,4 @@
+import {parseSearch,searchParams} from './core.js?v=032';
 import {GROUPS,SOURCE,STORES,candidates,compare,historyStats} from './deals-core.js?v=030';
 export const WEEKLY_TTL=8*86400000;
 export const PUBLISHED_URL='https://raw.githubusercontent.com/lmguen26/family-food-mvp/main/data/weekly-deals.json';
@@ -39,7 +40,8 @@ export async function buildWeekly(request,{now=new Date(),progress=()=>{}}={}){
   for(const [label,q,wanted] of g.queries){
    progress(g.id+' : '+label);
    // Aucune publication si une requête de recherche échoue : conserver le précédent fichier.
-   const data=await request({endpoint:'search',q,discounted:'true',limit:'100'});
+   const raw=await request(Object.fromEntries(searchParams({q,discounted:true,limit:100})));
+   const data=parseSearch({ok:true,data:raw});
    if(!Array.isArray(data.results))throw new Error('Recherche invalide : '+label);
    if(data.hasMore)s.truncated++;
    const c=candidates(data.results,q,wanted);if(!c.selected)continue;
