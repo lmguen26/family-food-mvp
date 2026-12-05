@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {GROUPS,eligible,candidates,unitPrice,compare,historyStats} from '../js/deals-core.js';
+const p=(name,price,u,store='maxi',id='a')=>({id,name,price,store,discounted:true,unitPrice:u,updated:'2026-12-05T00:00:00Z'});
+const g=v=>({value:v,unit:'100 g'});
+test('38 requêtes dans six familles',()=>{assert.equal(GROUPS.length,6);assert.equal(GROUPS.flatMap(x=>x.queries).length,38);});
+test('exclusions produits préparés et pommes de terre',()=>{assert.equal(eligible('Poitrines de poulet fraîches','poitrine de poulet'),true);assert.equal(eligible('Sauce aux tomates','tomates'),false);assert.equal(eligible('Pommes de terre','pommes'),false);assert.equal(eligible('Bœuf haché maigre','boeuf haché'),true);});
+test('conversion unité uniquement connue',()=>{assert.deepEqual(unitPrice({unitPrice:g(0.8)}),{value:8,unit:'kg'});assert.deepEqual(unitPrice({unitPrice:{value:0.3,unit:'100 ml'}}),{value:3,unit:'L'});assert.equal(unitPrice({unitPrice:{value:null,unit:'100 g'}}),null);});
+test('classement comparable et rabais uniquement',()=>{const a=p('Saumon frais',9,g(2)),b=p('Saumon frais',12,g(1.5),'iga','b'),c=p('Sauce saumon',2,g(.1)),d={...p('Saumon frais',1,g(.1)),discounted:false};const r=candidates([a,b,c,d],'saumon','kg');assert.equal(r.selected.id,'b');assert.equal(r.matched,2);});
+test('comparaison Maxi par même unité et dates proches',()=>{const a=p('Saumon',10,g(1),'iga');const rows=[{...a,date:'2026-12-05'},{...p('Saumon',12,g(1.2)),date:'2026-12-04'}];assert.equal(compare(rows,a).maxiDelta,2);assert.equal(compare([{...rows[1],date:'2026-11-01'},rows[0]],a).maxiDelta,null);assert.equal(compare([rows[0]],a).maxiDelta,null);});
+test('historique sur cinq dates distinctes antérieures',()=>{const a=p('Saumon',10,g(1),'iga');const rows=[1,2,3,4,5].map(i=>({...a,unitPrice:g(2),date:'2026-11-0'+i}));assert.equal(historyStats(rows,a,'iga').percent,50);assert.equal(historyStats(rows.slice(0,4),a,'iga'),null);});
