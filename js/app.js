@@ -1,6 +1,6 @@
 import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=011';
 import {search} from './api.js?v=011';
-import {dealsPanel,getPlanningGroups} from './deals.js?v=031';
+import {dealsPanel,getPlanningGroups} from './deals.js?v=041';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
 import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
 import * as storage from './storage.js?v=041';
