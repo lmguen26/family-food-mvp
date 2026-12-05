@@ -1,4 +1,4 @@
-import {norm,unitPrice,eligible} from './deals-core.js?v=020';
+import {norm,unitPrice,eligible} from './deals-core.js?v=030';
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 export function validateCatalog(c){
@@ -24,6 +24,8 @@ export function offerIndex(groups,catalog,now=Date.now()){
  for(const g of groups||[]){if(!fresh(g.updatedAt,now))continue;
  for(const item of g.items||[]){const p=item.product;if(item.stale||!p||p.discounted!==true||!fresh(p.updated,now))continue;
  for(const i of catalog.ingredients){if(!i.query||norm(i.query)!==norm(item.query)||!eligible(p.name,i.query))continue;
+ const name=norm(p.name);if(i.id==='poulet'&&/\b(avec dos|avec os|avec peau)\b/.test(name))continue;
+ if(i.id==='saumon'&&/\b(entier|entiers)\b/.test(name))continue;
  // Never assume fish fillets/whole, bone-in meat, or raw/cooked equivalents. Prices are indicative only.
  const u=unitPrice(p),wanted={g:'kg',ml:'L','unité':'unité'}[i.unit];
  if(u?.unit!==wanted)continue;
