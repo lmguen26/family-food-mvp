@@ -85,8 +85,8 @@ function planningPanel(){
   const n=Number(portions.value),c=Number(count.value),m=Number(duration.value);
   if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');
   planningBusy=true;gen.disabled=true;gen.textContent='Analyse…';
-  try{const groups=await getPlanningGroups();proposal={...propose(catalog,{menus:state.menus,portions:n,groups,stocks:state.stocks,count:c,maxMinutes:m}),portions:n,menuKey:JSON.stringify(state.menus),stockKey:JSON.stringify(state.stocks)};if(tab==='Menus')render();}
-  finally{planningBusy=false;gen.disabled=false;gen.textContent='Proposer des repas';}
+  try{const groups=await getPlanningGroups();proposal={...propose(catalog,{menus:state.menus,portions:n,groups,stocks:state.stocks,count:c,maxMinutes:m}),portions:n,menuKey:JSON.stringify(state.menus),stockKey:JSON.stringify(state.stocks)};}
+  finally{planningBusy=false;gen.disabled=false;gen.textContent='Proposer des repas';if(tab==='Menus')render();}
  },'primary');
  add(p,gen);
  if(proposal){
