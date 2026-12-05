@@ -14,7 +14,8 @@ export const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'
 const excluded=/\b(sauce|soupes?|creme|jus|boisson|chips|pates|pizza|croquettes?|pan[ée]s?|nuggets?|sandwich|salade preparee|marin[ée]s?|assaisonne|fume|fumee|saucisse|charcuterie|bacon|jambon|bouillon|dessert|biscuits?|barres?|bonbons?|confiture|compote|puree|trempette|tartinade|repas|surgeles prepares|aromatise|saveur|poudre|melange|crackers|croustilles)\b/;
 export function eligible(name,query){
  const n=norm(name),q=norm(query);
- if(excluded.test(n)||/\b(chiens?|chats?|animaux|animal|nourriture|friandises?|panee?s?|marinee?s?|assaisonnee?s?|lasagnes?|alfredo|penne|macaronis?|perogies?|pierogis?|chocolat|cereales?|rotie?s?|restaurant|tartes?|muffins?|gateaux?|pesto|crepe?s?|choco|chocolatee?s?|nectar|cocktail|boeuf jerky|a cote)\b/.test(n))return false;
+ if(excluded.test(n)||/\b(chiens?|chats?|animaux|animal|nourriture|friandises?|panee?s?|marinee?s?|assaisonnee?s?|lasagnes?|alfredo|penne|macaronis?|perogies?|pierogis?|chocolat|cereales?|restaurant|tartes?|muffins?|gateaux?|pesto|crepe?s?|choco|chocolatee?s?|nectar|cocktail|boeuf jerky|a cote)\b/.test(n))return false;
+ if(['pommes de terre','oignons','brocoli','carottes','poivrons','tomates','chou fleur','courgettes'].includes(q)&&/\b(rotis?|roties?|gratin|gratine)\b/.test(n))return false;
  if(q==='filet de porc'&&/\b(erable|pomme|moutarde|bbq|barbecue)\b/.test(n))return false;
  if(q==='lentilles'&&/\b(vertes?|brunes?|noires?|conserve)\b/.test(n))return false;
  if(q==='pommes'&&/\b(terre|jus|croustade)\b/.test(n))return false;
