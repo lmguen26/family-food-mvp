@@ -23,7 +23,10 @@ async function request(params){
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
  try{const res=await fetch(SOURCE+'?'+new URLSearchParams(params),{signal:c.signal});if(!res.ok)throw new Error('HTTP '+res.status);const p=await res.json();if(p?.ok!==true||!p.data)throw new Error('Réponse API invalide');return p.data;}finally{clearTimeout(timer);}
 }
-async function load(){
+let loadPromise;
+export function getPlanningGroups(){return load().then(()=>[...cache.values()]);}
+function load(){return loadPromise||(loadPromise=loadOnce());}
+async function loadOnce(){
  if(initialized)return;initialized=true;
  try{
   db=await new Promise((resolve,reject)=>{const r=indexedDB.open('family-food-deals',1);const t=setTimeout(()=>reject(new Error('Cache inaccessible')),2500);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots',{keyPath:'id'});r.onsuccess=()=>{clearTimeout(t);resolve(r.result);};r.onerror=()=>{clearTimeout(t);reject(r.error);};});
