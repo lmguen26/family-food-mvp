@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {validateCatalog,scale,quantity,offerIndex,propose,requirements,mergeCart} from '../js/planning.js';
+import {validateCatalog,scale,quantity,offerIndex,propose,requirements,mergeCart,proposeOptions,reviewedRequirements} from '../js/planning.js';
 const c=validateCatalog(JSON.parse(readFileSync(new URL('../data/planning.json',import.meta.url),'utf8')));
 const now=Date.parse('2026-12-05T20:00:00Z'),updatedAt='2026-12-05T12:00:00Z';
 const groups=[{updatedAt,items:[{query:'poitrine de poulet',product:{name:'Poitrines de poulet fraîches',id:'p',store:'maxi',price:8,discounted:true,updated:updatedAt,unitPrice:{value:.8,unit:'100 g'}}}]}];
@@ -11,3 +11,6 @@ test('stock partagé déduit une seule fois et repas libres signalés',()=>{cons
 test('liste générée idempotente et protection des achats cochés',()=>{const rows=[{id:'poulet',name:'Poulet',need:400,unit:'g'}],manual={id:'manual',name:'Lait',qty:'2 L',done:false};const x=mergeCart([manual],rows);assert.deepEqual(mergeCart(x,rows),x);assert.throws(()=>mergeCart([manual,{...x[1],done:true}],rows),/cochés/);});
 
 test('produits non alimentaires, préparés et poulet avec dos ignorés',()=>{for(const name of ['Nourriture pour chiens humide boeuf haché','Poitrines de poulet panées','Poitrine de poulet avec dos frais']){const p={...groups[0].items[0].product,name};assert.equal(offerIndex([{updatedAt,items:[{query:'poitrine de poulet',product:p}]}],c,now).size,0);}});
+
+test('trois choix par jour distincts et respect du nombre de jours',()=>{const p=proposeOptions(c,{count:7,now});assert.equal(p.days.length,7);for(const d of p.days){assert.equal(d.options.length,3);assert.equal(new Set(d.options.map(v=>v.recipe.id)).size,3);}});
+test('validation explicite obligatoire et recalcul selon le stock vérifié',()=>{const rows=[{id:'poulet',qty:600,stock:0,need:600}];assert.throws(()=>reviewedRequirements(rows,{}),/Valider/);assert.throws(()=>reviewedRequirements(rows,{poulet:{confirmed:true,stock:-1}}),/Valider/);assert.equal(reviewedRequirements(rows,{poulet:{confirmed:true,stock:400}})[0].need,200);});
