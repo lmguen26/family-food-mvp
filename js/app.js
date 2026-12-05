@@ -2,12 +2,12 @@ import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './c
 import {search} from './api.js?v=011';
 import {dealsPanel,getPlanningGroups} from './deals.js?v=031';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
-import {validateCatalog,propose,requirements,formatQty,mergeCart,scale} from './planning.js?v=030';
+import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=030';
 import * as storage from './storage.js?v=011';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Accueil','Aubaines','Rabais','Recettes','Menus','Épicerie','Stocks','Cuisine','Paramètres'];
 let state=emptyState(),tab='Accueil',recipes=[],ready=false,writing=false,loading=false;
-let catalog=null,proposal=null,planningBusy=false;
+let catalog=null,proposal=null,planningBusy=false,selectedMeals={},review={},reviewKey='',confirmedKey='';
 let filters={q:'',discounted:true,store:'',offset:0}, results=null;
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const add=(parent,...children)=>{parent.append(...children);return parent;};
@@ -80,39 +80,67 @@ function recipeView(){
 function planningPanel(){
  const p=section('Planificateur intelligent');
  if(!catalog)return add(p,el('p','Catalogue de planification non disponible. Actualiser la page.'));
- const count=select([['3','3 repas'],['5','5 repas'],['7','7 repas']],'5'), duration=select([['45','45 min maximum'],['90','90 min maximum'],['480','Inclure la mijoteuse']],'480');
+ const count=select([['3','3 jours'],['5','5 jours'],['7','7 jours']],'7'),duration=select([['45','45 min maximum'],['90','90 min maximum'],['480','Inclure la mijoteuse']],'480');
  const portions=input('',String(state.portions),'number');portions.min='1';portions.max='30';portions.required=true;
- add(p,el('p','Propositions déterministes selon les aubaines récentes, les stocks quantifiables et la diversité des protéines. Les menus existants sont conservés. Les prix sont partiels et indicatifs.'),label('Nombre de nouveaux repas',count),label('Durée totale maximale',duration),label('Portions par repas',portions));
+ add(p,el('h3','1 · Choisir les repas'),el('p','Trois options distinctes par jour libre, selon le catalogue disponible. Les choix peuvent se répéter entre les jours; sélectionner une option par jour ou passer.'),label('Nombre de nouveaux repas',count),label('Durée totale maximale',duration),label('Portions par repas',portions));
  const gen=button(planningBusy?'Analyse…':'Proposer des repas',async()=>{
   if(planningBusy)return;
   const n=Number(portions.value),c=Number(count.value),m=Number(duration.value);
   if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');
   planningBusy=true;gen.disabled=true;gen.textContent='Analyse…';
-  try{const groups=await getPlanningGroups();proposal={...propose(catalog,{menus:state.menus,portions:n,groups,stocks:state.stocks,count:c,maxMinutes:m}),portions:n,menuKey:JSON.stringify(state.menus),stockKey:JSON.stringify(state.stocks)};}
+  try{const groups=await getPlanningGroups();proposal={...proposeOptions(catalog,{menus:state.menus,portions:n,groups,stocks:state.stocks,count:c,maxMinutes:m}),portions:n,menuKey:JSON.stringify(state.menus),stockKey:JSON.stringify(state.stocks)};selectedMeals={};}
   finally{planningBusy=false;gen.disabled=false;gen.textContent='Proposer des repas';if(tab==='Menus')render();}
  },'primary');
  add(p,gen);
  if(proposal){
-  add(p,el('h3','Suggestions'),el('p',proposal.offerCount+' ingrédients associés à des offres récentes et comparables. '+proposal.meals.length+' repas proposés.'));
-  if(!proposal.offerCount)add(p,el('small','Aucune offre récente compatible : propositions fondées sur le catalogue et les stocks, pas sur les rabais.'));
-  if(!proposal.meals.length)add(p,el('p','Aucun créneau libre ou aucune recette compatible.'));
-  for(const meal of proposal.meals){
-   const a=add(el('article'),el('h3',meal.day+' · '+meal.recipe.name),el('p',meal.recipe.cuisine+' · '+meal.recipe.minutes+' min · '+meal.recipe.equipment.join(' · ')),el('small',meal.matches+' ingrédient(s) en aubaine à acheter · '+meal.available+' couvert(s) par le stock'),el('p','Coût partiel estimé : '+(meal.priced?money(meal.partialCost):'non disponible')+' · '+meal.missingPrices+' prix manquants. Hors formats d’achat, taxes et frais.'));
-   for(const x of meal.rows.filter(x=>x.offer&&x.need>0))add(a,el('small',x.name+' : '+money(x.offer.unit.value)+' / '+x.offer.unit.unit+' · '+(STORES[x.offer.product.store]||x.offer.product.store)),el('br'));
+  add(p,el('h3','Suggestions'),el('p',proposal.offerCount+' ingrédients associés à des offres récentes et comparables. '+proposal.days.length+' jours proposés.'));
+  if(!proposal.offerCount)add(p,el('small','Aucune offre récente compatible : suggestions selon le catalogue et les stocks.'));
+  if(!proposal.days.length)add(p,el('p','Aucun créneau libre ou aucune recette compatible.'));
+  for(const day of proposal.days){
+   const a=add(el('article'),el('h3',day.day));
+   const choice=select([['','Choisir un repas'],...day.options.map(m=>[m.recipe.id,m.recipe.name]),['skip','Passer ce jour']],selectedMeals[day.day]||'');
+   choice.onchange=()=>{selectedMeals[day.day]=choice.value;};add(a,label('Choix '+day.day,choice));
+   for(const meal of day.options)add(a,el('p',meal.recipe.name+' · '+meal.recipe.minutes+' min · '+meal.recipe.equipment.join(' / ')),el('small',meal.matches+' aubaine(s) · '+meal.available+' ingrédient(s) en stock · '+(meal.priced?'Coût partiel '+money(meal.partialCost):'Prix non disponible')));
    p.append(a);
   }
-  if(proposal.meals.length)add(p,button('Appliquer les suggestions',async()=>{
+  if(proposal.days.length)add(p,button('Confirmer les repas sélectionnés',async()=>{
     if(!proposal||proposal.menuKey!==JSON.stringify(state.menus)||proposal.stockKey!==JSON.stringify(state.stocks))throw Error('Le menu ou le stock a changé : générer de nouvelles suggestions.');
-    if(state.portions!==proposal.portions&&Object.keys(state.menus).length&&!confirm('Les portions seront modifiées pour tous les repas de la semaine. Continuer ?'))return;
-    const selected=proposal;await change(st=>{for(const m of selected.meals)if(!st.menus[m.day])st.menus[m.day]=m.recipe.name;st.portions=selected.portions;});proposal=null;render();
+    if(proposal.days.some(d=>!selectedMeals[d.day]))throw Error('Choisir un repas ou passer chaque jour.');
+    if(state.portions!==proposal.portions&&Object.keys(state.menus).length&&!confirm('Modifier les portions de tous les repas de la semaine ?'))return;
+    const chosen=proposal.days.flatMap(d=>d.options.filter(m=>m.recipe.id===selectedMeals[d.day]).map(m=>({day:d.day,name:m.recipe.name})));
+    if(!chosen.length)throw Error('Sélectionner au moins un repas.');
+    const n=proposal.portions;proposal=null;
+    await change(st=>{for(const m of chosen)if(!st.menus[m.day])st.menus[m.day]=m.name;st.portions=n;});
+    confirmedKey=JSON.stringify([state.menus,state.portions]);render();
   },'primary'));
  }
- const req=requirements(catalog,state.menus,state.portions,state.stocks);
- add(p,el('h3','Besoins consolidés · '+state.portions+' portions par repas'),el('p','Les stocks sont déduits une seule fois sur l’ensemble du menu, uniquement si le nom et l’unité concordent. Vérifier les quantités approximatives et les produits déjà dans la liste.'));
+ const req=requirements(catalog,state.menus,state.portions,state.stocks),key=JSON.stringify([state.menus,state.portions,state.stocks]),menuKey=JSON.stringify([state.menus,state.portions]);
+ if(reviewKey!==key){review={};reviewKey=key;}
+ add(p,el('h3','2 · Valider les ingrédients'),el('p','Besoins consolidés · '+state.portions+' portions par repas. Vérifier physiquement les quantités disponibles, même si le stock est déjà enregistré. La validation est conservée pendant la session.'));
  if(req.unrecognized.length)add(p,el('p','Repas hors catalogue, non calculés : '+req.unrecognized.join(' ; ')));
  if(!req.rows.length)add(p,el('small','Planifier une recette du catalogue pour calculer les besoins.'));
- for(const x of req.rows)add(p,el('p',x.name+' : '+formatQty(x.need,x.unit)+' à acheter / '+formatQty(x.qty,x.unit)+' requis'+(x.stock?' · stock '+formatQty(x.stock,x.unit):'')+(x.uncertain?' · autre quantité en stock non interprétable':'')));
- if(req.rows.length)add(p,button('Générer la liste d’épicerie',async()=>{if(!confirm('Remplacer les lignes générées non cochées ? Les lignes manuelles sont conservées. Vérifier les doublons et les repas hors catalogue.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows);});navigate('Épicerie');},'primary'));
+ if(req.rows.length&&confirmedKey!==menuKey)add(p,button('Confirmer le menu actuel',()=>{confirmedKey=menuKey;render();},'primary'));
+ if(confirmedKey===menuKey){
+  for(const x of req.rows){
+   const a=add(el('article','','stock-review'),el('h4',x.name+' · '+formatQty(x.qty,x.unit)+' requis'));
+   const saved=review[x.id]||{stock:x.stock,confirmed:false};review[x.id]=saved;
+   const n=input('',String(saved.stock),'number');n.min='0';n.step='any';
+   const ck=input('','','checkbox');ck.checked=saved.confirmed;
+   const remaining=el('small','À acheter : '+formatQty(Math.max(0,x.qty-saved.stock),x.unit));
+   n.oninput=()=>{saved.stock=n.value.trim()===''?NaN:Number(n.value);saved.confirmed=false;ck.checked=false;remaining.textContent=Number.isFinite(saved.stock)&&saved.stock>=0?'À acheter : '+formatQty(Math.max(0,x.qty-saved.stock),x.unit):'Quantité invalide';};
+   ck.onchange=()=>{saved.confirmed=ck.checked;};
+   add(a,label('Quantité présente ('+x.unit+') — '+x.name,n),add(el('label','','inline'),ck,el('span','Vérifié — '+x.name)),remaining);
+   if(x.uncertain)a.append(el('small','Stock précédemment non interprétable : vérifier.'));
+   p.append(a);
+  }
+  if(req.rows.length)add(p,el('h3','3 · Préparer la commande'),button('Générer la liste d’épicerie',async()=>{
+   if(reviewKey!==JSON.stringify([state.menus,state.portions,state.stocks]))throw Error('Le menu ou le stock a changé.');
+   const checked=reviewedRequirements(req.rows,review);
+   if(req.unrecognized.length)throw Error('Compléter les repas hors catalogue avant de générer la commande.');
+   if(!confirm('Préparer la liste de commande avec les quantités vérifiées ? Les lignes manuelles restent dans la liste.'))return;
+   await change(st=>{st.cart=mergeCart(st.cart,checked);});navigate('Épicerie');
+  },'primary'));
+ }
  return p;
 }
 function menuView(){
@@ -125,7 +153,10 @@ function cartView(){
  for(const p of state.cart){const ck=input('','','checkbox');ck.checked=p.done;ck.onchange=()=>change(st=>{st.cart.find(x=>x.id===p.id).done=ck.checked;}).catch(e=>{ck.checked=p.done;msg(e.message);});
  const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Quantité '+p.name);
  s.append(add(el('article'),add(el('label','','inline'),ck,el('span',p.name)),add(el('div','','row'),quantity,button('Modifier',()=>change(st=>{st.cart.find(x=>x.id===p.id).qty=quantity.value.trim();})),button('Retirer',()=>change(st=>{st.cart=st.cart.filter(x=>x.id!==p.id);})))));}
+ s.append(el('h3','Commande pour livraison'),el('p','Vérifier les formats et prix chez le détaillant, puis choisir le créneau de livraison. Aucun achat ou paiement automatique.'));
  s.append(button('Copier la liste non cochée',async()=>{await navigator.clipboard.writeText(listText(state.cart));msg('Liste copiée.');}));
+ const delivery=select([['https://www.maxi.ca/','Maxi'],['https://www.superc.ca/','Super C'],['https://www.iga.net/','IGA'],['https://www.metro.ca/','Metro'],['https://www.walmart.ca/','Walmart'],['https://www.provigo.ca/','Provigo']],'https://www.maxi.ca/');
+ s.append(label('Détaillant pour la commande',delivery),button('Ouvrir le site de commande',()=>{if(!state.cart.some(x=>!x.done))throw Error('La liste est vide.');window.location.assign(delivery.value);},'primary'));
  s.append(add(el('p'),link('Maxi','https://www.maxi.ca/'),' · ',link('Super C','https://www.superc.ca/'),' · ',link('IGA','https://www.iga.ca/'),' · ',link('Metro','https://www.metro.ca/'),' · ',link('Walmart','https://www.walmart.ca/'),' · ',link('Provigo','https://www.provigo.ca/')));
  return s;
 }
