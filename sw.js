@@ -1,5 +1,5 @@
-const CACHE='family-food-v0.2.0';
-const SHELL=['./','./index.html','./style.css','./manifest.json','./icon.svg','./js/app.js?v=020','./js/deals.js?v=020','./js/deals-core.js?v=020','./js/core.js?v=011','./js/api.js?v=011','./js/storage.js?v=011','./data/recipes.json','./recipes/dahl.cook','./recipes/poulet.cook','./recipes/porc.cook','./diagnostic.html'];
+const CACHE='family-food-v0.2.1';
+const SHELL=['./','./index.html','./style.css','./manifest.json','./icon.svg','./js/app.js?v=021','./js/deals.js?v=021','./js/weekly.js?v=021','./js/deals-core.js?v=020','./js/core.js?v=011','./js/api.js?v=011','./js/storage.js?v=011','./data/recipes.json','./recipes/dahl.cook','./recipes/poulet.cook','./recipes/porc.cook','./diagnostic.html','./data/weekly-deals.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('family-food-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==location.origin||!url.href.startsWith(self.registration.scope))return;e.respondWith(fetch(e.request).catch(async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(e.request);return cached||(e.request.mode==='navigate'?await cache.match('./index.html'):Response.error());}));});
