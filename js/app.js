@@ -1,14 +1,16 @@
-import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=011';
-import {search} from './api.js?v=011';
-import {dealsPanel,getPlanningGroups} from './deals.js?v=031';
+import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=032';
+import {addBulk,changePackages,receiveBulk} from './bulk.js?v=032';
+import {unitPrice} from './deals-core.js?v=030';
+import {search} from './api.js?v=032';
+import {dealsPanel,getPlanningGroups} from './deals.js?v=032';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
 import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
-import * as storage from './storage.js?v=011';
+import * as storage from './storage.js?v=032';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Accueil','Aubaines','Rabais','Recettes','Menus','Épicerie','Stocks','Cuisine','Paramètres'];
 let state=emptyState(),tab='Accueil',recipes=[],ready=false,writing=false,loading=false;
 let catalog=null,proposal=null,planningBusy=false,selectedMeals={},review={},reviewKey='',confirmedKey='';
-let filters={q:'',discounted:true,store:'',offset:0}, results=null;
+let filters={q:'',discounted:true,store:'',offset:0,limit:30}, results=null;
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const add=(parent,...children)=>{parent.append(...children);return parent;};
 const msg=t=>notice.textContent=t;
@@ -27,11 +29,18 @@ async function change(fn){
 }
 const isAdded=p=>inCart(state.cart,p);
 async function addProduct(p){if(isAdded(p)){msg('Produit déjà dans la liste.');return;}await change(st=>{st.cart=addOffer(st.cart,p,uid);});}
+async function buyBulk(p){
+ const raw=prompt('Combien de paquets acheter ? (1 à 99)','3');if(raw===null)return;
+ if(!/^\d+$/.test(raw.trim()))throw Error('Nombre de paquets invalide.');
+ await change(st=>addBulk(st.cart,p,Number(raw),uid));
+ msg('Lot enregistré dans la liste. Confirmer le poids réellement congelé à la réception.');
+}
+async function searchOffer(q){filters={q,discounted:true,store:'',offset:0,limit:100};navigate('Rabais');await runSearch();}
 function navigate(t){tab=t;msg('');render();}
 function render(){
  nav.replaceChildren();for(const t of sections){const b=button(t,()=>navigate(t));if(t===tab)b.setAttribute('aria-current','page');nav.append(b);}
  main.replaceChildren();if(!ready){main.append(el('p','Chargement ou stockage local indisponible.'));return;}
- const views={Accueil:home,Aubaines:()=>dealsPanel({onAdd:addProduct,isAdded,onCart:()=>navigate('Épicerie')}),Rabais:deals,Recettes:recipeView,Menus:menuView,Épicerie:cartView,Stocks:stockView,Cuisine:cookView,Paramètres:settings};
+ const views={Accueil:home,Aubaines:()=>dealsPanel({onAdd:addProduct,isAdded,onCart:()=>navigate('Épicerie'),onBulk:buyBulk,onSearch:searchOffer}),Rabais:deals,Recettes:recipeView,Menus:menuView,Épicerie:cartView,Stocks:stockView,Cuisine:cookView,Paramètres:settings};
  if(storage.mode()==='memory')main.append(el('p','Mode temporaire : stockage inaccessible. Aucune ancienne donnée n’est effacée. Exporter la session avant de fermer.','panel'));main.append(views[tab]());
 }
 function home(){
@@ -50,18 +59,18 @@ function deals(){
  const store=select([['','Tous les magasins'],...Object.entries(STORES)],filters.store);
  const check=input('','','checkbox');check.checked=filters.discounted;
  add(form,label('Produit',q),label('Magasin le moins cher',store),add(el('label','','inline'),check,el('span','Rabais seulement')));
- submit(form,loading?'Recherche…':'Rechercher',()=>{filters={q:q.value,store:store.value,discounted:check.checked,offset:0};return runSearch();});
+ submit(form,loading?'Recherche…':'Rechercher',()=>{filters={q:q.value,store:store.value,discounted:check.checked,offset:0,limit:30};return runSearch();});
  form.querySelector('button').disabled=loading;
  add(s,form,el('small','Le filtre ne représente pas tout l’assortiment du magasin. Prix indicatifs, à vérifier chez le détaillant.'));
  add(s,add(el('p'),link('Tester la recherche directement sur épiceries.ca','https://epiceries.ca/api?endpoint=search&'+new URLSearchParams({q:filters.q||'poulet',limit:'2',pretty:'1'}).toString())));
  if(results){
   for(const p of results.results){
-   const a=add(el('article'),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('small',p.unitPrice?.raw&&typeof p.unitPrice.raw==='string'?p.unitPrice.raw:'Prix unitaire non précisé'),el('p',p.updated?'Relevé : '+p.updated.slice(0,10):'Date de relevé inconnue'));
+   const a=add(el('article'),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('small',unitPrice(p)?money(unitPrice(p).value)+' / '+unitPrice(p).unit:'Prix unitaire non précisé'),el('p',p.updated?'Relevé : '+p.updated.slice(0,10)+(Date.now()-Date.parse(p.updated)>8*86400000?' · Ancien prix non confirmé':''):'Date de relevé inconnue'));
    const fav=state.favorites.some(x=>x.id===p.id);
-   add(a,add(el('div','','row'),button(isAdded(p)?'✓ Dans la liste':'+ Ajouter à l’épicerie',()=>addProduct(p),isAdded(p)?'added-btn':'primary'),button('Voir l’épicerie',()=>navigate('Épicerie')),button(fav?'Retirer le favori':'Favori',()=>change(st=>{st.favorites=fav?st.favorites.filter(x=>x.id!==p.id):[...st.favorites,{id:p.id,name:p.name}];})),link('Fiche produit','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
+   add(a,add(el('div','','row'),button(isAdded(p)?'✓ Dans la liste':'+ Ajouter à l’épicerie',()=>addProduct(p),isAdded(p)?'added-btn':'primary'),button('Voir l’épicerie',()=>navigate('Épicerie')),button('Acheter en lot / congeler',()=>buyBulk(p)),button(fav?'Retirer le favori':'Favori',()=>change(st=>{st.favorites=fav?st.favorites.filter(x=>x.id!==p.id):[...st.favorites,{id:p.id,name:p.name}];})),link('Fiche produit','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
    s.append(a);
   }
-  const row=el('div','','row');if(filters.offset>0)row.append(button('Précédent',()=>runSearch(Math.max(0,filters.offset-30))));if(results.hasMore)row.append(button('Suivant',()=>runSearch(filters.offset+30)));s.append(row);
+  const row=el('div','','row');if(filters.offset>0)row.append(button('Précédent',()=>runSearch(Math.max(0,filters.offset-filters.limit))));if(results.hasMore)row.append(button('Suivant',()=>runSearch(filters.offset+filters.limit)));s.append(row);
  }
  if(state.favorites.length){s.append(el('h3','Favoris'));for(const f of state.favorites)s.append(add(el('div','','row'),el('span',f.name,'grow'),link('Fiche','https://epiceries.ca/view?i='+encodeURIComponent(f.id)),button('Retirer',()=>change(st=>{st.favorites=st.favorites.filter(x=>x.id!==f.id);}))));}
  return s;
@@ -150,9 +159,32 @@ function menuView(){
 }
 function cartView(){
  const s=section('Liste d’épicerie'),f=el('form'),name=input('Ex. Lait'),qty=input('Ex. 2 L','1');name.required=qty.required=true;add(f,label('Produit',name),label('Quantité / format',qty));submit(f,'Ajouter',()=>change(st=>st.cart.push({id:uid(),name:name.value.trim(),qty:qty.value.trim(),done:false})));s.append(f);
- for(const p of state.cart){const ck=input('','','checkbox');ck.checked=p.done;ck.onchange=()=>change(st=>{st.cart.find(x=>x.id===p.id).done=ck.checked;}).catch(e=>{ck.checked=p.done;msg(e.message);});
- const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Quantité '+p.name);
- s.append(add(el('article'),add(el('label','','inline'),ck,el('span',p.name)),add(el('div','','row'),quantity,button('Modifier',()=>change(st=>{st.cart.find(x=>x.id===p.id).qty=quantity.value.trim();})),button('Retirer',()=>change(st=>{st.cart=st.cart.filter(x=>x.id!==p.id);})))));}
+ for(const p of state.cart){
+  if(p.bulk){
+   const a=add(el('article'),el('h3',p.name),el('small',(STORES[p.bulk.store]||p.bulk.store)+' · '+p.qty+' · Achat en lot'),el('p','Prix relevé : '+money(p.bulk.price)+' · '+(p.bulk.size||'format à vérifier')+' · '+(p.bulk.updated.slice(0,10)||'date inconnue')));
+   if(p.done)a.append(el('p','Réception enregistrée.'));
+   else{
+    const n=input('',String(p.bulk.packages),'number');n.min='1';n.max='99';n.step='1';
+    a.append(label('Nombre de paquets',n),button('Modifier le lot',()=>change(st=>changePackages(st.cart.find(x=>x.id===p.id),Number(n.value)))));
+    const details=el('details');details.append(el('summary','Réception et congélation Chef Preserve'));
+    const options=catalog?.ingredients.filter(i=>i.unit==='g')||[];
+    const ingredient=select([['','Choisir un ingrédient'],...options.map(i=>[i.name,i.name]),['other','Autre aliment']],'');
+    const custom=input('Nom exact de l’aliment'),grams=input('Ex. 2400','','number'),bags=input('Ex. 4','','number'),date=input('',new Date().toLocaleDateString('en-CA'),'date');
+    // Use local calendar date, independent of locale formatting.
+    const today=new Date();date.value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+    grams.min='1';grams.step='any';bags.min='1';bags.max='200';bags.step='1';
+    details.append(el('p','Peser uniquement la quantité réellement mise au congélateur. Les achats non reçus ne sont pas ajoutés au stock.'),label('Ingrédient à stocker',ingredient),label('Autre nom (si nécessaire)',custom),label('Poids réellement congelé (g)',grams),label('Nombre de sacs',bags),label('Date de congélation',date),button('Confirmer la réception et congeler',async()=>{
+     const name=ingredient.value==='other'?custom.value:ingredient.value;
+     await change(st=>receiveBulk(st,p.id,{name,grams:Number(grams.value),bags:Number(bags.value),date:date.value},uid));
+    },'primary'),button('Réception sans congélation',async()=>{if(confirm('Confirmer la réception sans ajouter de stock ?'))await change(st=>{st.cart.find(x=>x.id===p.id).done=true;});}));
+    a.append(details);
+   }
+   a.append(button('Retirer',()=>change(st=>{st.cart=st.cart.filter(x=>x.id!==p.id);})));s.append(a);continue;
+  }
+  const ck=input('','','checkbox');ck.checked=p.done;ck.onchange=()=>change(st=>{st.cart.find(x=>x.id===p.id).done=ck.checked;}).catch(e=>{ck.checked=p.done;msg(e.message);});
+  const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Quantité '+p.name);
+  s.append(add(el('article'),add(el('label','','inline'),ck,el('span',p.name)),add(el('div','','row'),quantity,button('Modifier',()=>change(st=>{st.cart.find(x=>x.id===p.id).qty=quantity.value.trim();})),button('Retirer',()=>change(st=>{st.cart=st.cart.filter(x=>x.id!==p.id);})))));
+ }
  s.append(el('h3','Commande pour livraison'),el('p','Vérifier les formats et prix chez le détaillant, puis choisir le créneau de livraison. Aucun achat ou paiement automatique.'));
  s.append(button('Copier la liste non cochée',async()=>{await navigator.clipboard.writeText(listText(state.cart));msg('Liste copiée.');}));
  const delivery=select([['https://www.maxi.ca/','Maxi'],['https://www.superc.ca/','Super C'],['https://www.iga.net/','IGA'],['https://www.metro.ca/','Metro'],['https://www.walmart.ca/','Walmart'],['https://www.provigo.ca/','Provigo']],'https://www.maxi.ca/');
@@ -162,7 +194,15 @@ function cartView(){
 }
 function stockView(){
  const s=section('Stocks'),f=el('form'),name=input('Ex. Poulet'),qty=input('Ex. 900 g'),place=select(['Réfrigérateur','Congélateur','Garde-manger'].map(v=>[v,v]),'Congélateur');name.required=qty.required=true;add(f,label('Aliment',name),label('Quantité approximative',qty),label('Emplacement',place));submit(f,'Ajouter au stock',()=>change(st=>st.stocks.push({id:uid(),name:name.value.trim(),qty:qty.value.trim(),place:place.value})));s.append(f);
- for(const p of state.stocks){const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Stock '+p.name);s.append(add(el('article'),el('h3',p.name),el('small',p.place),quantity,add(el('div','','row'),button('Modifier',()=>change(st=>{st.stocks.find(x=>x.id===p.id).qty=quantity.value.trim();})),button('Retirer',()=>change(st=>{st.stocks=st.stocks.filter(x=>x.id!==p.id);})))));}
+ for(const p of state.stocks){
+  const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Stock '+p.name);
+  const article=add(el('article'),el('h3',p.name),el('small',p.place),quantity);
+  if(p.frozen){
+   const bags=input('',String(p.frozen.bags),'number');bags.min='1';bags.max='200';bags.step='1';
+   article.append(el('p','Chef Preserve · Congelé le '+p.frozen.date+' · '+p.frozen.bags+' sac(s)'),label('Sacs restants',bags),button('Modifier',()=>change(st=>{const n=Number(bags.value);if(!Number.isInteger(n)||n<1||n>200||!/^\d+(?:[.,]\d+)?\s*g$/i.test(quantity.value.trim())||!(Number(quantity.value.trim().replace(',','.').replace(/\s*g$/i,''))>0))throw Error('Indiquer le poids restant en g et le nombre de sacs. Retirer le lot s’il est épuisé.');const v=st.stocks.find(x=>x.id===p.id);v.qty=quantity.value.trim();v.frozen.bags=n;})));
+  }else article.append(button('Modifier',()=>change(st=>{st.stocks.find(x=>x.id===p.id).qty=quantity.value.trim();})));
+  article.append(button('Retirer',()=>change(st=>{st.stocks=st.stocks.filter(x=>x.id!==p.id);})));s.append(article);
+ }
  return s;
 }
 function cookView(){
@@ -173,7 +213,7 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.3.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.3.2'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?'))await change(st=>Object.assign(st,next));}));
  return s;
