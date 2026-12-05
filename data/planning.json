@@ -1,0 +1,739 @@
+{
+  "version": 1,
+  "ingredients": [
+    {
+      "id": "poulet",
+      "name": "Poitrines de poulet",
+      "query": "poitrine de poulet",
+      "unit": "g"
+    },
+    {
+      "id": "porc",
+      "name": "Épaule de porc",
+      "query": "épaule de porc",
+      "unit": "g"
+    },
+    {
+      "id": "boeuf",
+      "name": "Bœuf haché",
+      "query": "boeuf haché",
+      "unit": "g"
+    },
+    {
+      "id": "saumon",
+      "name": "Saumon",
+      "query": "saumon",
+      "unit": "g"
+    },
+    {
+      "id": "crevettes",
+      "name": "Crevettes",
+      "query": "crevettes",
+      "unit": "g"
+    },
+    {
+      "id": "lentilles",
+      "name": "Lentilles corail",
+      "query": "lentilles",
+      "unit": "g"
+    },
+    {
+      "id": "tofu",
+      "name": "Tofu nature",
+      "query": "tofu nature",
+      "unit": "g"
+    },
+    {
+      "id": "oignon",
+      "name": "Oignon",
+      "query": "oignons",
+      "unit": "unité"
+    },
+    {
+      "id": "carotte",
+      "name": "Carottes",
+      "query": "carottes",
+      "unit": "g"
+    },
+    {
+      "id": "poivron",
+      "name": "Poivrons",
+      "query": "poivrons",
+      "unit": "g"
+    },
+    {
+      "id": "brocoli",
+      "name": "Brocoli",
+      "query": "brocoli",
+      "unit": "g"
+    },
+    {
+      "id": "tomate",
+      "name": "Tomates",
+      "query": "tomates",
+      "unit": "g"
+    },
+    {
+      "id": "tomates_conserve",
+      "name": "Tomates concassées en conserve",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "riz",
+      "name": "Riz sec",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "nouilles",
+      "name": "Nouilles sèches",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "edamame",
+      "name": "Edamames",
+      "query": "edamame",
+      "unit": "g"
+    },
+    {
+      "id": "mangue",
+      "name": "Mangue",
+      "query": "mangues",
+      "unit": "g"
+    },
+    {
+      "id": "yogourt",
+      "name": "Yogourt grec nature",
+      "query": "yogourt grec nature",
+      "unit": "g"
+    },
+    {
+      "id": "cheddar",
+      "name": "Cheddar",
+      "query": "cheddar",
+      "unit": "g"
+    },
+    {
+      "id": "cambozola",
+      "name": "Cambozola",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "poireau",
+      "name": "Poireau",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "courge",
+      "name": "Purée de courge",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "epinards",
+      "name": "Épinards",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "lait",
+      "name": "Lait",
+      "query": "lait",
+      "unit": "ml"
+    },
+    {
+      "id": "eau",
+      "name": "Eau",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "huile",
+      "name": "Huile",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "citron",
+      "name": "Jus de citron",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "ail",
+      "name": "Ail",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "cari",
+      "name": "Cari",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "bouillon",
+      "name": "Bouillon",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "lime",
+      "name": "Jus de lime",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "chipotle",
+      "name": "Chipotle en adobo",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "cumin",
+      "name": "Cumin",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "tortilla",
+      "name": "Tortillas",
+      "query": null,
+      "unit": "unité"
+    },
+    {
+      "id": "aneth",
+      "name": "Aneth",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "soya",
+      "name": "Sauce soya",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "farine",
+      "name": "Farine",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "paprika",
+      "name": "Paprika fumé",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "mozzarella",
+      "name": "Mozzarella",
+      "query": "mozzarella",
+      "unit": "g"
+    },
+    {
+      "id": "haricots",
+      "name": "Haricots noirs égouttés",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "daikon",
+      "name": "Daikon",
+      "query": null,
+      "unit": "g"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "dahl",
+      "name": "Dahl de lentilles",
+      "cuisine": "Indienne",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "lentilles",
+          "qty": 250
+        },
+        {
+          "id": "tomates_conserve",
+          "qty": 400
+        },
+        {
+          "id": "eau",
+          "qty": 500
+        },
+        {
+          "id": "cari",
+          "qty": 8
+        }
+      ],
+      "file": "dahl.cook",
+      "origin": "existing"
+    },
+    {
+      "id": "poulet",
+      "name": "Poulet au citron",
+      "cuisine": "Méditerranéenne",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Thermomix 2",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "citron",
+          "qty": 30
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        },
+        {
+          "id": "ail",
+          "qty": 2
+        },
+        {
+          "id": "poulet",
+          "qty": 600
+        }
+      ],
+      "file": "poulet.cook",
+      "origin": "existing"
+    },
+    {
+      "id": "porc",
+      "name": "Porc effiloché",
+      "cuisine": "Américaine",
+      "protein": "porc",
+      "servings": 6,
+      "minutes": 480,
+      "equipment": [
+        "Mijoteuse",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "porc",
+          "qty": 1200
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "bouillon",
+          "qty": 150
+        }
+      ],
+      "file": "porc.cook",
+      "origin": "existing"
+    },
+    {
+      "id": "chipotle",
+      "name": "Bols de poulet chipotle",
+      "cuisine": "Mexicaine",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 45,
+      "equipment": [
+        "Thermomix 1",
+        "Thermomix 2",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "poulet",
+          "qty": 800
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "chipotle",
+          "qty": 25
+        },
+        {
+          "id": "huile",
+          "qty": 30
+        },
+        {
+          "id": "lime",
+          "qty": 35
+        },
+        {
+          "id": "ail",
+          "qty": 12
+        },
+        {
+          "id": "cumin",
+          "qty": 4
+        },
+        {
+          "id": "paprika",
+          "qty": 6
+        },
+        {
+          "id": "yogourt",
+          "qty": 200
+        },
+        {
+          "id": "poivron",
+          "qty": 250
+        },
+        {
+          "id": "tomate",
+          "qty": 250
+        }
+      ],
+      "file": "chipotle.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "cambozola",
+      "name": "Nouilles au poulet et cambozola",
+      "cuisine": "Familiale",
+      "protein": "volaille",
+      "servings": 6,
+      "minutes": 45,
+      "equipment": [
+        "Thermomix 1",
+        "Thermomix 2",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "nouilles",
+          "qty": 500
+        },
+        {
+          "id": "poulet",
+          "qty": 740
+        },
+        {
+          "id": "poireau",
+          "qty": 200
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "carotte",
+          "qty": 100
+        },
+        {
+          "id": "courge",
+          "qty": 150
+        },
+        {
+          "id": "epinards",
+          "qty": 300
+        },
+        {
+          "id": "lait",
+          "qty": 450
+        },
+        {
+          "id": "cambozola",
+          "qty": 130
+        },
+        {
+          "id": "farine",
+          "qty": 25
+        },
+        {
+          "id": "yogourt",
+          "qty": 80
+        }
+      ],
+      "file": "cambozola.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "poke",
+      "name": "Poké bowl aux crevettes",
+      "cuisine": "Asiatique",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Thermomix 1",
+        "Thermomix 2",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "crevettes",
+          "qty": 500
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "edamame",
+          "qty": 200
+        },
+        {
+          "id": "carotte",
+          "qty": 150
+        },
+        {
+          "id": "daikon",
+          "qty": 150
+        },
+        {
+          "id": "mangue",
+          "qty": 200
+        },
+        {
+          "id": "soya",
+          "qty": 30
+        },
+        {
+          "id": "lime",
+          "qty": 20
+        },
+        {
+          "id": "yogourt",
+          "qty": 150
+        }
+      ],
+      "file": "poke.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "burritos",
+      "name": "Burritos au bœuf",
+      "cuisine": "Mexicaine",
+      "protein": "boeuf",
+      "servings": 6,
+      "minutes": 45,
+      "equipment": [
+        "Thermomix 1",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "boeuf",
+          "qty": 900
+        },
+        {
+          "id": "tomates_conserve",
+          "qty": 800
+        },
+        {
+          "id": "carotte",
+          "qty": 200
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "cumin",
+          "qty": 5
+        },
+        {
+          "id": "chipotle",
+          "qty": 15
+        },
+        {
+          "id": "tortilla",
+          "qty": 6
+        },
+        {
+          "id": "cheddar",
+          "qty": 150
+        }
+      ],
+      "file": "burritos.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "saumon",
+      "name": "Saumon à l’aneth et légumes",
+      "cuisine": "Nordique",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "saumon",
+          "qty": 600
+        },
+        {
+          "id": "yogourt",
+          "qty": 150
+        },
+        {
+          "id": "aneth",
+          "qty": 10
+        },
+        {
+          "id": "citron",
+          "qty": 20
+        },
+        {
+          "id": "brocoli",
+          "qty": 400
+        },
+        {
+          "id": "riz",
+          "qty": 250
+        }
+      ],
+      "file": "saumon.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "pizzaiola",
+      "name": "Poulet pizzaiola",
+      "cuisine": "Italienne",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 45,
+      "equipment": [
+        "Thermomix 1",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "poulet",
+          "qty": 650
+        },
+        {
+          "id": "tomates_conserve",
+          "qty": 400
+        },
+        {
+          "id": "mozzarella",
+          "qty": 150
+        },
+        {
+          "id": "ail",
+          "qty": 8
+        },
+        {
+          "id": "poivron",
+          "qty": 200
+        },
+        {
+          "id": "riz",
+          "qty": 250
+        }
+      ],
+      "file": "pizzaiola.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "tofu",
+      "name": "Tofu et brocoli, riz au soya",
+      "cuisine": "Asiatique",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "tofu",
+          "qty": 500
+        },
+        {
+          "id": "brocoli",
+          "qty": 400
+        },
+        {
+          "id": "carotte",
+          "qty": 200
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "soya",
+          "qty": 35
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        },
+        {
+          "id": "ail",
+          "qty": 8
+        }
+      ],
+      "file": "tofu.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "chili",
+      "name": "Chili de haricots et bœuf",
+      "cuisine": "Mexicaine",
+      "protein": "boeuf",
+      "servings": 6,
+      "minutes": 300,
+      "equipment": [
+        "Thermomix 1",
+        "Mijoteuse"
+      ],
+      "ingredients": [
+        {
+          "id": "boeuf",
+          "qty": 600
+        },
+        {
+          "id": "haricots",
+          "qty": 450
+        },
+        {
+          "id": "tomates_conserve",
+          "qty": 800
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "poivron",
+          "qty": 250
+        },
+        {
+          "id": "cumin",
+          "qty": 6
+        },
+        {
+          "id": "chipotle",
+          "qty": 15
+        }
+      ],
+      "file": "chili.cook",
+      "origin": "adaptation"
+    }
+  ]
+}
