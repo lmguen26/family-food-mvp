@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {dealGrade,addOffer,inCart} from '../js/deal-ui-core.js';
+test('indice historique et seuils',()=>{for(const [percent,score] of [[20,3],[10,2],[1,1],[0,0],[-1,0]])assert.equal(dealGrade({percent,count:5}).score,score);assert.equal(dealGrade({percent:30,count:4}).score,null);assert.equal(dealGrade({percent:30,count:6},false).score,null);});
+test('ajout sans doublon, quantité préservée et réachat possible',()=>{const p={id:'1',name:'Saumon'};const a=addOffer([],p,()=> 'new');assert.equal(a.length,1);a[0].qty='2 kg';assert.equal(addOffer(a,p,()=> 'other'),a);assert.equal(a[0].qty,'2 kg');assert.equal(inCart(a,{name:'saumon'}),true);a[0].done=true;assert.equal(addOffer(a,p,()=> 'other').length,2);});
