@@ -102,7 +102,7 @@ function menuView(){
   }
   s.append(button('Confirmer le menu',async()=>{const n=Number(portions.value);if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');const menus={...selectedMeals};await change(st=>{st.menus=menus;st.portions=n;});proposal=null;render();},'primary'));
  }else{
-  for(const d of DAYS){const choices=[['','Aucun repas'],...catalog.recipes.map(r=>[r.name,r.name])];if(state.menus[d]&&!choices.some(v=>v[0]===state.menus[d]))choices.push([state.menus[d],state.menus[d]]);const n=select(choices,state.menus[d]||'');n.onchange=()=>change(st=>{if(n.value)st.menus[d]=n.value;else delete st.menus[d];}).catch(e=>{msg(e.message);render();});s.append(label(d,n));}
+  for(const d of DAYS){const choices=[['','Aucun repas'],...catalog.recipes.map(r=>[r.name,r.name])];if(state.menus[d]&&!choices.some(v=>v[0]===state.menus[d]))choices.push([state.menus[d],state.menus[d]]);const n=select(choices,state.menus[d]||'');n.setAttribute('aria-label',d);n.onchange=()=>change(st=>{if(n.value)st.menus[d]=n.value;else delete st.menus[d];}).catch(e=>{msg(e.message);render();});s.append(label(d,n));}
   s.append(button('Enregistrer les portions',()=>change(st=>{st.portions=Number(portions.value);})));
   const req=requirements(catalog,state.menus,state.portions,state.stocks);
   if(req.unrecognized.length)s.append(el('small','Repas hors catalogue : '+req.unrecognized.join(', ')+' — ajouter leurs ingrédients manuellement.'));
