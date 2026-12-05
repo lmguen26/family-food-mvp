@@ -1,10 +1,12 @@
 import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=011';
 import {search} from './api.js?v=011';
-import {dealsPanel} from './deals.js?v=021';
+import {dealsPanel,getPlanningGroups} from './deals.js?v=030';
+import {validateCatalog,propose,requirements,formatQty,mergeCart,scale} from './planning.js?v=030';
 import * as storage from './storage.js?v=011';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Accueil','Aubaines','Rabais','Recettes','Menus','Épicerie','Stocks','Cuisine','Paramètres'];
 let state=emptyState(),tab='Accueil',recipes=[],ready=false,writing=false,loading=false;
+let catalog=null,proposal=null,planningBusy=false;
 let filters={q:'',discounted:true,store:'',offset:0}, results=null;
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const add=(parent,...children)=>{parent.append(...children);return parent;};
@@ -62,16 +64,56 @@ function deals(){
  return s;
 }
 function recipeView(){
- const s=section('Recettes');s.append(el('p','Exemples originaux Cooklang. Quantités et réglages à adapter à vos appareils.'));
+ const s=section('Recettes');s.append(el('p','Recettes Cooklang : exemples et adaptations originales. Réglages à adapter aux appareils; recettes non validées en cuisine.'));
  for(const r of recipes){
   const a=add(el('article'),el('h3',r.name),el('p',r.equipment.join(' · ')+' · '+r.time));
   add(a,button('Afficher la recette',async()=>{const res=await fetch('./recipes/'+encodeURIComponent(r.file));if(!res.ok)throw new Error('Recette indisponible.');let pre=a.querySelector('pre');if(!pre){pre=el('pre');a.append(pre);}pre.textContent=await res.text();}));
+  const structured=catalog?.recipes.find(x=>x.id===r.id);
+  if(structured){const quantities=scale(structured,state.portions);a.append(el('small',state.portions+' portions · '+structured.cuisine));a.append(button('Ingrédients ajustés',()=>{let list=a.querySelector('ul');if(list){list.remove();return;}list=el('ul');for(const x of quantities){const i=catalog.ingredients.find(i=>i.id===x.id);list.append(el('li',i.name+' : '+formatQty(x.qty,i.unit)));}a.append(list);}));}
   s.append(a);
  }
  return s;
 }
+function planningPanel(){
+ const p=section('Planificateur intelligent');
+ if(!catalog)return add(p,el('p','Catalogue de planification non disponible. Actualiser la page.'));
+ const count=select([['3','3 repas'],['5','5 repas'],['7','7 repas']],'5'), duration=select([['45','45 min maximum'],['90','90 min maximum'],['480','Inclure la mijoteuse']],'480');
+ const portions=input('',String(state.portions),'number');portions.min='1';portions.max='30';portions.required=true;
+ add(p,el('p','Propositions déterministes selon les aubaines récentes, les stocks quantifiables et la diversité des protéines. Les menus existants sont conservés. Les prix sont partiels et indicatifs.'),label('Nombre de nouveaux repas',count),label('Durée totale maximale',duration),label('Portions par repas',portions));
+ const gen=button(planningBusy?'Analyse…':'Proposer des repas',async()=>{
+  if(planningBusy)return;
+  const n=Number(portions.value),c=Number(count.value),m=Number(duration.value);
+  if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');
+  planningBusy=true;gen.disabled=true;gen.textContent='Analyse…';
+  try{const groups=await getPlanningGroups();proposal={...propose(catalog,{menus:state.menus,portions:n,groups,stocks:state.stocks,count:c,maxMinutes:m}),portions:n,menuKey:JSON.stringify(state.menus),stockKey:JSON.stringify(state.stocks)};if(tab==='Menus')render();}
+  finally{planningBusy=false;gen.disabled=false;gen.textContent='Proposer des repas';}
+ },'primary');
+ add(p,gen);
+ if(proposal){
+  add(p,el('h3','Suggestions'),el('p',proposal.offerCount+' ingrédients associés à des offres récentes et comparables. '+proposal.meals.length+' repas proposés.'));
+  if(!proposal.offerCount)add(p,el('small','Aucune offre récente compatible : propositions fondées sur le catalogue et les stocks, pas sur les rabais.'));
+  if(!proposal.meals.length)add(p,el('p','Aucun créneau libre ou aucune recette compatible.'));
+  for(const meal of proposal.meals){
+   const a=add(el('article'),el('h3',meal.day+' · '+meal.recipe.name),el('p',meal.recipe.cuisine+' · '+meal.recipe.minutes+' min · '+meal.recipe.equipment.join(' · ')),el('small',meal.matches+' ingrédient(s) en aubaine à acheter · '+meal.available+' couvert(s) par le stock'),el('p','Coût partiel estimé : '+(meal.priced?money(meal.partialCost):'non disponible')+' · '+meal.missingPrices+' prix manquants. Hors formats d’achat, taxes et frais.'));
+   for(const x of meal.rows.filter(x=>x.offer&&x.need>0))add(a,el('small',x.name+' : '+money(x.offer.unit.value)+' / '+x.offer.unit.unit+' · '+(STORES[x.offer.product.store]||x.offer.product.store)),el('br'));
+   p.append(a);
+  }
+  if(proposal.meals.length)add(p,button('Appliquer les suggestions',async()=>{
+    if(!proposal||proposal.menuKey!==JSON.stringify(state.menus)||proposal.stockKey!==JSON.stringify(state.stocks))throw Error('Le menu ou le stock a changé : générer de nouvelles suggestions.');
+    if(state.portions!==proposal.portions&&Object.keys(state.menus).length&&!confirm('Les portions seront modifiées pour tous les repas de la semaine. Continuer ?'))return;
+    const selected=proposal;await change(st=>{for(const m of selected.meals)if(!st.menus[m.day])st.menus[m.day]=m.recipe.name;st.portions=selected.portions;});proposal=null;render();
+  },'primary'));
+ }
+ const req=requirements(catalog,state.menus,state.portions,state.stocks);
+ add(p,el('h3','Besoins consolidés · '+state.portions+' portions par repas'),el('p','Les stocks sont déduits une seule fois sur l’ensemble du menu, uniquement si le nom et l’unité concordent. Vérifier les quantités approximatives et les produits déjà dans la liste.'));
+ if(req.unrecognized.length)add(p,el('p','Repas hors catalogue, non calculés : '+req.unrecognized.join(' ; ')));
+ if(!req.rows.length)add(p,el('small','Planifier une recette du catalogue pour calculer les besoins.'));
+ for(const x of req.rows)add(p,el('p',x.name+' : '+formatQty(x.need,x.unit)+' à acheter / '+formatQty(x.qty,x.unit)+' requis'+(x.stock?' · stock '+formatQty(x.stock,x.unit):'')+(x.uncertain?' · autre quantité en stock non interprétable':'')));
+ if(req.rows.length)add(p,button('Générer la liste d’épicerie',async()=>{if(!confirm('Remplacer les lignes générées non cochées ? Les lignes manuelles sont conservées. Vérifier les doublons et les repas hors catalogue.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows);});navigate('Épicerie');},'primary'));
+ return p;
+}
 function menuView(){
- const s=section('Menus hebdomadaires');s.append(el('p','Saisir un repas par jour. Les menus sont conservés sur cet appareil.'));
+ const s=section('Menus hebdomadaires');s.append(planningPanel(),el('p','Saisir un repas par jour. Les menus sont conservés sur cet appareil.'));
  for(const d of DAYS){const f=el('form'),n=input('Ex. Dahl de lentilles',state.menus[d]||'');const datalist=el('datalist');datalist.id='recipes-'+d;for(const r of recipes){const o=el('option');o.value=r.name;datalist.append(o);}n.setAttribute('list',datalist.id);add(f,label(d,n),datalist);submit(f,'Enregistrer '+d,()=>change(st=>{const v=n.value.trim();if(v)st.menus[d]=v;else delete st.menus[d];}));s.append(add(el('article'),f));}
  return s;
 }
@@ -97,7 +139,7 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.2.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.3.0'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?'))await change(st=>Object.assign(st,next));}));
  return s;
@@ -106,6 +148,6 @@ function settings(){
  window.cuisineStarted=true;render();
  try{state=await storage.open();}catch(e){storage.temporary();msg('Stockage inaccessible : '+e.message+' — mode temporaire.');}
  ready=true;render();
- try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');}finally{clearTimeout(timeout);}}catch(e){recipes=[];msg('Catalogue indisponible : '+e.message);}render();
+ try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');const plan=await fetch('./data/planning.json',{signal:controller.signal});if(!plan.ok)throw Error('Catalogue de planification HTTP '+plan.status);catalog=validateCatalog(await plan.json());}finally{clearTimeout(timeout);}}catch(e){msg('Catalogue indisponible : '+e.message);}render();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
 })().catch(e=>{msg('Erreur de démarrage : '+e.message);});
