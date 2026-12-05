@@ -9,7 +9,7 @@ test('aubaines : présélection, comparaison Maxi, cache persistant et ajout à 
   else data={history:[1,2,3,4,5].map(i=>({...p,date:new Date(Date.parse(p.updated)-(i+1)*86400000).toISOString(),unitPrice:{value:1,unit:'100 g'}}))};
   await route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:true,data})});
  });
- await page.goto('./');await expect(page.getByRole('heading',{name:'Cette semaine'})).toBeVisible();
+ await page.goto('./');await expect(page.getByRole('heading',{name:'Menu de la semaine'})).toBeVisible();
  await page.getByRole('button',{name:'Aubaines',exact:true}).click();
  await page.getByRole('button',{name:'Actualiser cette famille',exact:true}).click();
  await expect(page.getByRole('heading',{name:p.name})).toBeVisible({timeout:25000});
@@ -25,7 +25,7 @@ test('aubaines : présélection, comparaison Maxi, cache persistant et ajout à 
  await page.getByRole('button',{name:'Voir l’épicerie'}).click();
  await expect(page.getByText(p.name,{exact:true})).toHaveCount(1);
  const count=requests;
- await page.reload();await expect(page.getByRole('heading',{name:'Cette semaine'})).toBeVisible();
+ await page.reload();await expect(page.getByRole('heading',{name:'Menu de la semaine'})).toBeVisible();
  await page.getByRole('button',{name:'Aubaines',exact:true}).click();
  await expect(page.getByRole('heading',{name:p.name})).toBeVisible();
  await expect(page.getByRole('button',{name:'✓ Dans la liste'})).toBeDisabled();
