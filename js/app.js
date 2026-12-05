@@ -1,6 +1,7 @@
 import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=011';
 import {search} from './api.js?v=011';
-import {dealsPanel,getPlanningGroups} from './deals.js?v=030';
+import {dealsPanel,getPlanningGroups} from './deals.js?v=031';
+import {inCart,addOffer} from './deal-ui-core.js?v=031';
 import {validateCatalog,propose,requirements,formatQty,mergeCart,scale} from './planning.js?v=030';
 import * as storage from './storage.js?v=011';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
@@ -24,11 +25,13 @@ async function change(fn){
  if(!ready)throw new Error('Stockage indisponible.');if(writing)throw new Error('Enregistrement en cours.');
  writing=true;try{const next=clone(state);fn(next);await storage.save(next);state=next;render();msg(storage.mode()==='memory'?'Session temporaire : exporter JSON avant de fermer.':'Enregistré sur cet appareil.');}finally{writing=false;}
 }
+const isAdded=p=>inCart(state.cart,p);
+async function addProduct(p){if(isAdded(p)){msg('Produit déjà dans la liste.');return;}await change(st=>{st.cart=addOffer(st.cart,p,uid);});}
 function navigate(t){tab=t;msg('');render();}
 function render(){
  nav.replaceChildren();for(const t of sections){const b=button(t,()=>navigate(t));if(t===tab)b.setAttribute('aria-current','page');nav.append(b);}
  main.replaceChildren();if(!ready){main.append(el('p','Chargement ou stockage local indisponible.'));return;}
- const views={Accueil:home,Aubaines:()=>dealsPanel({onAdd:p=>change(st=>st.cart.push({id:uid(),name:p.name,qty:'1',done:false}))}),Rabais:deals,Recettes:recipeView,Menus:menuView,Épicerie:cartView,Stocks:stockView,Cuisine:cookView,Paramètres:settings};
+ const views={Accueil:home,Aubaines:()=>dealsPanel({onAdd:addProduct,isAdded,onCart:()=>navigate('Épicerie')}),Rabais:deals,Recettes:recipeView,Menus:menuView,Épicerie:cartView,Stocks:stockView,Cuisine:cookView,Paramètres:settings};
  if(storage.mode()==='memory')main.append(el('p','Mode temporaire : stockage inaccessible. Aucune ancienne donnée n’est effacée. Exporter la session avant de fermer.','panel'));main.append(views[tab]());
 }
 function home(){
@@ -55,7 +58,7 @@ function deals(){
   for(const p of results.results){
    const a=add(el('article'),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('small',p.unitPrice?.raw&&typeof p.unitPrice.raw==='string'?p.unitPrice.raw:'Prix unitaire non précisé'),el('p',p.updated?'Relevé : '+p.updated.slice(0,10):'Date de relevé inconnue'));
    const fav=state.favorites.some(x=>x.id===p.id);
-   add(a,add(el('div','','row'),button('Ajouter à l’épicerie',()=>change(st=>st.cart.push({id:uid(),name:p.name,qty:'1',done:false}))),button(fav?'Retirer le favori':'Favori',()=>change(st=>{st.favorites=fav?st.favorites.filter(x=>x.id!==p.id):[...st.favorites,{id:p.id,name:p.name}];})),link('Fiche produit','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
+   add(a,add(el('div','','row'),button(isAdded(p)?'✓ Dans la liste':'+ Ajouter à l’épicerie',()=>addProduct(p),isAdded(p)?'added-btn':'primary'),button('Voir l’épicerie',()=>navigate('Épicerie')),button(fav?'Retirer le favori':'Favori',()=>change(st=>{st.favorites=fav?st.favorites.filter(x=>x.id!==p.id):[...st.favorites,{id:p.id,name:p.name}];})),link('Fiche produit','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
    s.append(a);
   }
   const row=el('div','','row');if(filters.offset>0)row.append(button('Précédent',()=>runSearch(Math.max(0,filters.offset-30))));if(results.hasMore)row.append(button('Suivant',()=>runSearch(filters.offset+30)));s.append(row);
@@ -139,7 +142,7 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.3.0'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.3.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?'))await change(st=>Object.assign(st,next));}));
  return s;
