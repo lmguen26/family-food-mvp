@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildWeekly,validateWeekly,preferPublished,snapshotURL} from '../js/weekly.js';
+import {GROUPS} from '../js/deals-core.js';
+const now=new Date('2026-12-05T12:00:00Z');
+const p={id:'abc',name:'Poitrines de poulet fraîches',store:'iga',price:8,size:'1 kg',discounted:true,updated:now.toISOString(),unitPrice:{value:.8,unit:'100 g'}};
+const mock=async params=>params.endpoint==='search'?{results:params.q==='poitrine de poulet'?[p]:[],hasMore:false}:params.endpoint==='product'?{id:'abc',prices:[{...p,date:'2026-12-05'},{...p,store:'maxi',price:10,date:'2026-12-05',unitPrice:{value:1,unit:'100 g'}}]}:{history:[1,2,3,4,5].map(i=>({...p,date:'2026-11-0'+i,unitPrice:{value:1,unit:'100 g'}}))};
+test('weekly snapshot covers all groups, comparisons, history and dates',async()=>{const x=await buildWeekly(mock,{now});assert.equal(x.groups.length,GROUPS.length);assert.equal(x.groups[0].items[0].comparison.maxiDelta,2);assert.equal(x.groups[0].items[0].history.percent,20);assert.equal(validateWeekly(x),x);});
+test('search failure rejects entire snapshot',async()=>assert.rejects(buildWeekly(async()=>{throw new Error('offline');},{now}),/offline/));
+test('partial comparison failure is visible; no invented price',async()=>{const x=await buildWeekly(async q=>{if(q.endpoint==='product')throw new Error('offline');return mock(q);},{now});assert.equal(x.groups[0].items[0].comparison,null);assert.match(x.groups[0].errors[0],/offline/);});
+test('empty or malformed snapshot rejected',()=>assert.throws(()=>validateWeekly({version:1,groups:[]})));
+test('newer local data is preserved and hosted URL bypasses Pages cache',()=>{assert.equal(preferPublished({updatedAt:'2026-12-06'},{updatedAt:'2026-12-05'}),false);assert.equal(preferPublished(null,{updatedAt:'2026-12-05'}),true);assert.match(snapshotURL('lmguen26.github.io'),/^https:\/\/raw\.githubusercontent\.com/);});
