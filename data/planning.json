@@ -246,6 +246,90 @@
       "name": "Daikon",
       "query": null,
       "unit": "g"
+    },
+    {
+      "id": "patate",
+      "name": "Pommes de terre",
+      "query": "pommes de terre",
+      "unit": "g"
+    },
+    {
+      "id": "pois",
+      "name": "Pois chiches égouttés",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "pates",
+      "name": "Pâtes sèches",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "oeuf",
+      "name": "Œufs",
+      "query": "oeufs",
+      "unit": "unité"
+    },
+    {
+      "id": "courgette",
+      "name": "Courgettes",
+      "query": "courgettes",
+      "unit": "g"
+    },
+    {
+      "id": "feta",
+      "name": "Feta",
+      "query": "feta",
+      "unit": "g"
+    },
+    {
+      "id": "coco",
+      "name": "Lait de coco",
+      "query": null,
+      "unit": "ml"
+    },
+    {
+      "id": "gingembre",
+      "name": "Gingembre",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "morue",
+      "name": "Morue",
+      "query": "morue",
+      "unit": "g"
+    },
+    {
+      "id": "chou",
+      "name": "Chou-fleur",
+      "query": "chou-fleur",
+      "unit": "g"
+    },
+    {
+      "id": "champignon",
+      "name": "Champignons",
+      "query": null,
+      "unit": "g"
+    },
+    {
+      "id": "pain",
+      "name": "Pains à burger",
+      "query": null,
+      "unit": "unité"
+    },
+    {
+      "id": "filet",
+      "name": "Filet de porc",
+      "query": "filet de porc",
+      "unit": "g"
+    },
+    {
+      "id": "cuisses",
+      "name": "Cuisses de poulet",
+      "query": "cuisses de poulet",
+      "unit": "g"
     }
   ],
   "recipes": [
@@ -733,6 +817,858 @@
         }
       ],
       "file": "chili.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "tacos-poisson",
+      "name": "Tacos de morue",
+      "cuisine": "Mexicaine",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "morue",
+          "qty": 600
+        },
+        {
+          "id": "tortilla",
+          "qty": 8
+        },
+        {
+          "id": "yogourt",
+          "qty": 150
+        },
+        {
+          "id": "lime",
+          "qty": 30
+        },
+        {
+          "id": "tomate",
+          "qty": 200
+        }
+      ],
+      "file": "tacos-poisson.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "carnitas",
+      "name": "Carnitas de porc",
+      "cuisine": "Mexicaine",
+      "protein": "porc",
+      "servings": 4,
+      "minutes": 480,
+      "equipment": [
+        "Mijoteuse",
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "porc",
+          "qty": 1000
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "cumin",
+          "qty": 5
+        },
+        {
+          "id": "lime",
+          "qty": 40
+        },
+        {
+          "id": "tortilla",
+          "qty": 8
+        }
+      ],
+      "file": "carnitas.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "quesadilla",
+      "name": "Quesadillas aux haricots",
+      "cuisine": "Mexicaine",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 25,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "haricots",
+          "qty": 400
+        },
+        {
+          "id": "cheddar",
+          "qty": 200
+        },
+        {
+          "id": "tortilla",
+          "qty": 8
+        },
+        {
+          "id": "poivron",
+          "qty": 200
+        }
+      ],
+      "file": "quesadilla.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "fajitas",
+      "name": "Fajitas de poulet",
+      "cuisine": "Mexicaine",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "poulet",
+          "qty": 600
+        },
+        {
+          "id": "poivron",
+          "qty": 400
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "tortilla",
+          "qty": 8
+        },
+        {
+          "id": "cumin",
+          "qty": 5
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        }
+      ],
+      "file": "fajitas.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "riz-crevettes",
+      "name": "Riz sauté aux crevettes",
+      "cuisine": "Asiatique",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "crevettes",
+          "qty": 500
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "carotte",
+          "qty": 200
+        },
+        {
+          "id": "oeuf",
+          "qty": 2
+        },
+        {
+          "id": "soya",
+          "qty": 30
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        }
+      ],
+      "file": "riz-crevettes.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "poulet-gingembre",
+      "name": "Poulet gingembre et soya",
+      "cuisine": "Asiatique",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Four Ninja",
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "poulet",
+          "qty": 600
+        },
+        {
+          "id": "gingembre",
+          "qty": 15
+        },
+        {
+          "id": "soya",
+          "qty": 40
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "brocoli",
+          "qty": 400
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        }
+      ],
+      "file": "poulet-gingembre.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "tofu-coco",
+      "name": "Tofu au lait de coco",
+      "cuisine": "Asiatique",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "tofu",
+          "qty": 500
+        },
+        {
+          "id": "coco",
+          "qty": 400
+        },
+        {
+          "id": "cari",
+          "qty": 8
+        },
+        {
+          "id": "carotte",
+          "qty": 200
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        }
+      ],
+      "file": "tofu-coco.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "curry-pois",
+      "name": "Curry de pois chiches",
+      "cuisine": "Indienne",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "pois",
+          "qty": 500
+        },
+        {
+          "id": "coco",
+          "qty": 400
+        },
+        {
+          "id": "tomate",
+          "qty": 250
+        },
+        {
+          "id": "cari",
+          "qty": 12
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        }
+      ],
+      "file": "curry-pois.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "curry-poulet",
+      "name": "Poulet au cari et coco",
+      "cuisine": "Indienne",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 45,
+      "equipment": [
+        "Four Ninja",
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "poulet",
+          "qty": 650
+        },
+        {
+          "id": "coco",
+          "qty": 400
+        },
+        {
+          "id": "cari",
+          "qty": 12
+        },
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        }
+      ],
+      "file": "curry-poulet.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "chou-cari",
+      "name": "Chou-fleur rôti et lentilles",
+      "cuisine": "Indienne",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Four Ninja",
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "chou",
+          "qty": 600
+        },
+        {
+          "id": "lentilles",
+          "qty": 250
+        },
+        {
+          "id": "cari",
+          "qty": 10
+        },
+        {
+          "id": "huile",
+          "qty": 25
+        },
+        {
+          "id": "yogourt",
+          "qty": 150
+        }
+      ],
+      "file": "chou-cari.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "pates-boeuf",
+      "name": "Pâtes sauce bolognaise",
+      "cuisine": "Italienne",
+      "protein": "boeuf",
+      "servings": 4,
+      "minutes": 45,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "boeuf",
+          "qty": 500
+        },
+        {
+          "id": "pates",
+          "qty": 400
+        },
+        {
+          "id": "tomates_conserve",
+          "qty": 800
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "carotte",
+          "qty": 150
+        }
+      ],
+      "file": "pates-boeuf.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "pates-crevettes",
+      "name": "Pâtes aux crevettes citronnées",
+      "cuisine": "Italienne",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 30,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "crevettes",
+          "qty": 500
+        },
+        {
+          "id": "pates",
+          "qty": 400
+        },
+        {
+          "id": "citron",
+          "qty": 30
+        },
+        {
+          "id": "ail",
+          "qty": 8
+        },
+        {
+          "id": "huile",
+          "qty": 25
+        },
+        {
+          "id": "epinards",
+          "qty": 150
+        }
+      ],
+      "file": "pates-crevettes.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "gratin-courgette",
+      "name": "Gratin de courgettes et mozzarella",
+      "cuisine": "Italienne",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "courgette",
+          "qty": 700
+        },
+        {
+          "id": "mozzarella",
+          "qty": 200
+        },
+        {
+          "id": "tomates_conserve",
+          "qty": 400
+        },
+        {
+          "id": "ail",
+          "qty": 8
+        },
+        {
+          "id": "pates",
+          "qty": 300
+        }
+      ],
+      "file": "gratin-courgette.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "porc-patates",
+      "name": "Filet de porc et pommes de terre",
+      "cuisine": "Familiale",
+      "protein": "porc",
+      "servings": 4,
+      "minutes": 45,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "filet",
+          "qty": 650
+        },
+        {
+          "id": "patate",
+          "qty": 800
+        },
+        {
+          "id": "carotte",
+          "qty": 300
+        },
+        {
+          "id": "huile",
+          "qty": 25
+        },
+        {
+          "id": "paprika",
+          "qty": 5
+        }
+      ],
+      "file": "porc-patates.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "cuisses-roti",
+      "name": "Cuisses de poulet rôties",
+      "cuisine": "Familiale",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 55,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "cuisses",
+          "qty": 1000
+        },
+        {
+          "id": "patate",
+          "qty": 800
+        },
+        {
+          "id": "carotte",
+          "qty": 300
+        },
+        {
+          "id": "huile",
+          "qty": 25
+        },
+        {
+          "id": "paprika",
+          "qty": 5
+        }
+      ],
+      "file": "cuisses-roti.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "burgers",
+      "name": "Burgers maison",
+      "cuisine": "Familiale",
+      "protein": "boeuf",
+      "servings": 4,
+      "minutes": 30,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "boeuf",
+          "qty": 600
+        },
+        {
+          "id": "pain",
+          "qty": 4
+        },
+        {
+          "id": "cheddar",
+          "qty": 100
+        },
+        {
+          "id": "tomate",
+          "qty": 200
+        }
+      ],
+      "file": "burgers.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "omelette",
+      "name": "Omelette aux champignons",
+      "cuisine": "Familiale",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 20,
+      "equipment": [],
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "qty": 8
+        },
+        {
+          "id": "champignon",
+          "qty": 250
+        },
+        {
+          "id": "cheddar",
+          "qty": 100
+        },
+        {
+          "id": "huile",
+          "qty": 15
+        }
+      ],
+      "file": "omelette.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "salade-feta",
+      "name": "Salade de pois chiches et feta",
+      "cuisine": "Méditerranéenne",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 20,
+      "equipment": [],
+      "ingredients": [
+        {
+          "id": "pois",
+          "qty": 500
+        },
+        {
+          "id": "feta",
+          "qty": 150
+        },
+        {
+          "id": "tomate",
+          "qty": 300
+        },
+        {
+          "id": "poivron",
+          "qty": 200
+        },
+        {
+          "id": "huile",
+          "qty": 25
+        },
+        {
+          "id": "citron",
+          "qty": 30
+        }
+      ],
+      "file": "salade-feta.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "saumon-feta",
+      "name": "Saumon et légumes méditerranéens",
+      "cuisine": "Méditerranéenne",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "saumon",
+          "qty": 600
+        },
+        {
+          "id": "courgette",
+          "qty": 400
+        },
+        {
+          "id": "tomate",
+          "qty": 300
+        },
+        {
+          "id": "feta",
+          "qty": 100
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        }
+      ],
+      "file": "saumon-feta.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "morue-tomate",
+      "name": "Morue aux tomates et pommes de terre",
+      "cuisine": "Méditerranéenne",
+      "protein": "poisson",
+      "servings": 4,
+      "minutes": 45,
+      "equipment": [
+        "Four Ninja"
+      ],
+      "ingredients": [
+        {
+          "id": "morue",
+          "qty": 600
+        },
+        {
+          "id": "patate",
+          "qty": 700
+        },
+        {
+          "id": "tomate",
+          "qty": 300
+        },
+        {
+          "id": "huile",
+          "qty": 25
+        },
+        {
+          "id": "ail",
+          "qty": 8
+        }
+      ],
+      "file": "morue-tomate.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "soupe-lentilles",
+      "name": "Soupe de lentilles et carottes",
+      "cuisine": "Soupes et rapides",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 35,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "lentilles",
+          "qty": 200
+        },
+        {
+          "id": "carotte",
+          "qty": 300
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        },
+        {
+          "id": "bouillon",
+          "qty": 900
+        },
+        {
+          "id": "cari",
+          "qty": 5
+        }
+      ],
+      "file": "soupe-lentilles.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "soupe-poulet",
+      "name": "Soupe poulet et nouilles",
+      "cuisine": "Soupes et rapides",
+      "protein": "volaille",
+      "servings": 4,
+      "minutes": 40,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "poulet",
+          "qty": 400
+        },
+        {
+          "id": "nouilles",
+          "qty": 150
+        },
+        {
+          "id": "carotte",
+          "qty": 200
+        },
+        {
+          "id": "bouillon",
+          "qty": 1000
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        }
+      ],
+      "file": "soupe-poulet.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "riz-oeufs",
+      "name": "Riz aux œufs et légumes",
+      "cuisine": "Soupes et rapides",
+      "protein": "vegetal",
+      "servings": 4,
+      "minutes": 25,
+      "equipment": [
+        "Thermomix 1"
+      ],
+      "ingredients": [
+        {
+          "id": "riz",
+          "qty": 300
+        },
+        {
+          "id": "oeuf",
+          "qty": 6
+        },
+        {
+          "id": "carotte",
+          "qty": 200
+        },
+        {
+          "id": "edamame",
+          "qty": 200
+        },
+        {
+          "id": "soya",
+          "qty": 30
+        },
+        {
+          "id": "huile",
+          "qty": 20
+        }
+      ],
+      "file": "riz-oeufs.cook",
+      "origin": "adaptation"
+    },
+    {
+      "id": "porc-mijote",
+      "name": "Porc mijoté aux carottes",
+      "cuisine": "Familiale",
+      "protein": "porc",
+      "servings": 4,
+      "minutes": 480,
+      "equipment": [
+        "Mijoteuse"
+      ],
+      "ingredients": [
+        {
+          "id": "porc",
+          "qty": 900
+        },
+        {
+          "id": "carotte",
+          "qty": 400
+        },
+        {
+          "id": "patate",
+          "qty": 600
+        },
+        {
+          "id": "bouillon",
+          "qty": 250
+        },
+        {
+          "id": "oignon",
+          "qty": 1
+        }
+      ],
+      "file": "porc-mijote.cook",
       "origin": "adaptation"
     }
   ]
