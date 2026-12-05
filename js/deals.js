@@ -1,4 +1,4 @@
-import {GROUPS,SOURCE,TTL,STORES,candidates,unitPrice,compare,historyStats,eligible} from './deals-core.js?v=020';
+import {GROUPS,SOURCE,TTL,STORES,candidates,unitPrice,compare,historyStats,eligible} from './deals-core.js?v=030';
 import {validateWeekly,preferPublished,snapshotURL,WEEKLY_TTL} from './weekly.js?v=021';
 let publishedStatus='Recherche du fichier hebdomadaire…';
 async function loadPublished(){
