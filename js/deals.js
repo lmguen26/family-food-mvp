@@ -1,4 +1,4 @@
-import {GROUPS,SOURCE,TTL,STORES,candidates,unitPrice,compare,historyStats} from './deals-core.js?v=020';
+import {GROUPS,SOURCE,TTL,STORES,candidates,unitPrice,compare,historyStats,eligible} from './deals-core.js?v=020';
 import {validateWeekly,preferPublished,snapshotURL,WEEKLY_TTL} from './weekly.js?v=021';
 let publishedStatus='Recherche du fichier hebdomadaire…';
 async function loadPublished(){
@@ -16,7 +16,7 @@ const add=(parent,...children)=>{parent.append(...children);return parent;};
 const money=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
 const unit=u=>u?money(u.value)+' / '+u.unit:'Prix unitaire non disponible';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let last=0,running=false,selected='viandes',initialized=false,db=null,notice='',renderCurrent=null;
+let last=0,running=false,selected='viandes',showOld=false,initialized=false,db=null,notice='',renderCurrent=null;
 const cache=new Map(),details=new Map();
 async function request(params){
  await sleep(Math.max(0,650-(Date.now()-last)));last=Date.now();
@@ -89,10 +89,15 @@ export function dealsPanel({onAdd}){
   const age=Date.now()-Date.parse(s.updatedAt);
   panel.append(el('small','Requêtes effectuées : '+new Date(s.updatedAt).toLocaleString('fr-CA')+(s.origin==='weekly'?' · Précalcul hebdomadaire.':' · Actualisation locale.')+(age>(s.origin==='weekly'?WEEKLY_TTL:TTL)?' · Cache ancien, actualiser.':'')+' · '+s.items.length+'/'+s.queryCount+' pistes. '+(s.truncated?s.truncated+' recherche(s) limitées à 100 résultats.':'')));
   if(s.errors.length)panel.append(el('p','Couverture partielle : '+s.errors.join(' ; ')));
-  if(!s.items.length)panel.append(el('p','Aucune promotion retenue parmi les résultats disponibles.'));
-  for(const item of s.items){
+  const admissible=s.items.filter(i=>eligible(i.product?.name,i.query));
+  const fresh=i=>{const t=Date.parse(i.product.updated);return !i.stale&&Number.isFinite(t)&&t<=Date.now()&&Date.now()-t<=8*86400000;};
+  const old=admissible.filter(i=>!fresh(i)),recent=admissible.filter(fresh);
+  if(admissible.length<s.items.length)panel.append(el('p',(s.items.length-admissible.length)+' produit(s) écarté(s) par le filtre alimentaire renforcé.'));
+  if(old.length){panel.append(el('p',old.length+' relevé(s) ancien(s) ou non daté(s). Ces prix ne sont pas des aubaines actuelles confirmées.'));panel.append(btn(showOld?'Masquer les relevés anciens':'Afficher les relevés anciens',()=>{showOld=!showOld;render();}));}
+  if(!recent.length)panel.append(el('p','Aucun rabais récent confirmé pour cette famille. Vérifier la date des données de la source.'));
+  for(const item of showOld?admissible:recent){
    const p=item.product,u=unitPrice(p),c=item.comparison,key=p.id+':'+p.updated,history=details.get(key)||(item.history?{stats:item.history}:null);
-   const a=add(el('article'),el('small',item.label+(item.stale?' · Ancien relevé':'')),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('p',unit(u)),el('small',(item.ranked?'Prix unitaire le plus bas parmi les résultats ciblés.':'Non classé : unité comparable absente.')+' '+item.matched+' résultat(s) admissible(s).'),el('p','Relevé : '+(p.updated||'inconnu')));
+   const a=add(el('article'),el('small',item.label+(!fresh(item)?' · Relevé ancien — prix non confirmé':'')),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('p',unit(u)),el('small',(item.ranked?'Prix unitaire le plus bas parmi les résultats ciblés.':'Non classé : unité comparable absente.')+' '+item.matched+' résultat(s) admissible(s).'),el('p','Relevé : '+(p.updated||'inconnu')));
    if(c?.rows.length){
     a.append(el('h4','Comparaison du même produit'));
     for(const r of c.rows)a.append(el('p',STORES[r.store]+' : '+money(r.price)+(r.size?' · '+r.size:'')+' · '+unit(r.unit)+(r.discounted?' · Rabais':'')+' · '+(r.date?r.date.slice(0,10):'date inconnue')));
@@ -100,7 +105,7 @@ export function dealsPanel({onAdd}){
     else a.append(el('small','Écart vs Maxi non calculable : format/unité/date comparable ou prix Maxi manquant.'));
    }else a.append(el('small','Comparaison par magasin indisponible.'));
    if(history)a.append(el('p',history.error||(!history.stats?'Historique comparable insuffisant.':'Historique '+STORES[p.store]+' : médiane '+money(history.stats.median)+' / '+history.stats.unit+' · '+history.stats.percent.toFixed(1)+' % sous la médiane · '+history.stats.count+' relevés antérieurs.')));
-   a.append(add(el('div','','row'),btn('Ajouter à l’épicerie',()=>onAdd(p)),btn('Analyser l’historique',async()=>{if(running)return;running=true;render();try{const d=await request({endpoint:'history',id:p.id,store:p.store,from:new Date(Date.now()-365*86400000).toISOString().slice(0,10),limit:'100'});details.set(key,{stats:historyStats(d.history,p,p.store)});}catch(e){details.set(key,{error:'Historique inaccessible : '+e.message});}finally{running=false;renderCurrent?.();}},running),safeLink('Fiche épiceries.ca','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
+   a.append(add(el('div','','row'),btn('Ajouter à l’épicerie',()=>onAdd(p),!fresh(item)),btn('Analyser l’historique',async()=>{if(running)return;running=true;render();try{const d=await request({endpoint:'history',id:p.id,store:p.store,from:new Date(Date.now()-365*86400000).toISOString().slice(0,10),limit:'100'});details.set(key,{stats:historyStats(d.history,p,p.store)});}catch(e){details.set(key,{error:'Historique inaccessible : '+e.message});}finally{running=false;renderCurrent?.();}},running),safeLink('Fiche épiceries.ca','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
    panel.append(a);
   }
   panel.append(el('small','Source : épiceries.ca — relevés de six enseignes, non exhaustifs par succursale. Adonis, Tigre Géant et Costco non couverts.'));
