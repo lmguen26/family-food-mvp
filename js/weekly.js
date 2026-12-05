@@ -1,4 +1,4 @@
-import {GROUPS,SOURCE,STORES,candidates,compare,historyStats} from './deals-core.js?v=020';
+import {GROUPS,SOURCE,STORES,candidates,compare,historyStats} from './deals-core.js?v=030';
 export const WEEKLY_TTL=8*86400000;
 export const PUBLISHED_URL='https://raw.githubusercontent.com/lmguen26/family-food-mvp/main/data/weekly-deals.json';
 const date=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
