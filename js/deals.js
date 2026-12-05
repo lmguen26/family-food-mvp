@@ -31,7 +31,7 @@ function load(){return loadPromise||(loadPromise=loadOnce());}
 async function loadOnce(){
  if(initialized)return;initialized=true;
  try{
-  db=await new Promise((resolve,reject)=>{const r=indexedDB.open('family-food-deals',1);const t=setTimeout(()=>reject(new Error('Cache inaccessible')),2500);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots',{keyPath:'id'});r.onsuccess=()=>{clearTimeout(t);resolve(r.result);};r.onerror=()=>{clearTimeout(t);reject(r.error);};});
+  db=await new Promise((resolve,reject)=>{const r=indexedDB.open(location.pathname.includes('/v04/')?'family-food-preview-v04-deals':'family-food-deals',1);const t=setTimeout(()=>reject(new Error('Cache inaccessible')),2500);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots',{keyPath:'id'});r.onsuccess=()=>{clearTimeout(t);resolve(r.result);};r.onerror=()=>{clearTimeout(t);reject(r.error);};});
   const rows=await new Promise((resolve,reject)=>{const r=db.transaction('snapshots').objectStore('snapshots').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
   for(const s of rows)if(s.version===1&&GROUPS.some(g=>g.id===s.id)&&Array.isArray(s.items)&&!cache.has(s.id))cache.set(s.id,s);
  }catch{notice='Cache persistant inaccessible : les résultats restent disponibles durant cette session.';}
