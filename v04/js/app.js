@@ -1,0 +1,150 @@
+import {DAYS,STORES,EQUIPMENT,emptyState,validateState,listText,clone} from './core.js?v=011';
+import {search} from './api.js?v=011';
+import {dealsPanel,getPlanningGroups} from './deals.js?v=041';
+import {inCart,addOffer} from './deal-ui-core.js?v=031';
+import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
+import * as storage from './storage.js?v=041';
+const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
+const sections=['Aubaines','Recettes','Menu','Épicerie','Inventaire'];
+let state=emptyState(),tab='Menu',recipes=[],ready=false,writing=false,loading=false;
+let catalog=null,proposal=null,planningBusy=false,selectedMeals={},dealMode='selected',recipeFilter='';
+let filters={q:'',discounted:true,store:'',offset:0}, results=null;
+const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+const add=(parent,...children)=>{parent.append(...children);return parent;};
+const msg=t=>notice.textContent=t;
+const button=(text,action,cls='')=>{const b=el('button',text,cls);b.type='button';b.onclick=async()=>{try{await action();}catch(e){msg(e.message||'Erreur inattendue.');}};return b;};
+const input=(placeholder='',value='',type='text')=>{const n=el('input');n.type=type;n.placeholder=placeholder;n.value=value;n.maxLength=300;return n;};
+const label=(t,n)=>add(el('label'),el('span',t),n);
+const select=(options,value='')=>{const n=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;n.append(o);}n.value=value;return n;};
+const section=t=>add(el('section'),el('h2',t));
+const link=(t,url)=>{const a=el('a',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
+const submit=(form,t,action)=>{const b=el('button',t,'primary');b.type='submit';form.append(b);form.onsubmit=async e=>{e.preventDefault();try{await action();}catch(err){msg(err.message||'Erreur inattendue.');}};return form;};
+const money=v=>v.toLocaleString('fr-CA',{style:'currency',currency:'CAD'});
+const uid=()=>globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+async function change(fn){
+ if(!ready)throw new Error('Stockage indisponible.');if(writing)throw new Error('Enregistrement en cours.');
+ writing=true;try{const next=clone(state);fn(next);await storage.save(next);state=next;render();msg(storage.mode()==='memory'?'Session temporaire : exporter JSON avant de fermer.':'Enregistré sur cet appareil.');}finally{writing=false;}
+}
+const isAdded=p=>inCart(state.cart,p);
+async function addProduct(p){if(isAdded(p)){msg('Produit déjà dans la liste.');return;}await change(st=>{st.cart=addOffer(st.cart,p,uid);});}
+function navigate(t){tab=t;msg('');render();}
+function render(){
+ nav.replaceChildren();for(const t of sections){const b=button(t,()=>navigate(t));if(t===tab)b.setAttribute('aria-current','page');nav.append(b);}
+ main.replaceChildren();if(!ready){main.append(el('p','Chargement ou stockage local indisponible.'));return;}
+ const views={Aubaines:combinedDeals,Recettes:recipeView,Menu:menuView,Épicerie:cartView,Inventaire:stockView,Paramètres:settings};
+ if(storage.mode()==='memory')main.append(el('p','Mode temporaire : stockage inaccessible. Aucune ancienne donnée n’est effacée. Exporter la session avant de fermer.','panel'));main.append(views[tab]());const settingsButton=button('Paramètres et sauvegarde',()=>navigate('Paramètres'));settingsButton.className='quiet';main.append(settingsButton);
+}
+function combinedDeals(){
+ const wrap=el('div');const modes=el('div','','row');for(const [id,title] of [['selected','Aubaines ciblées'],['search','Recherche libre']]){const b=button(title,()=>{dealMode=id;render();});b.setAttribute('aria-pressed',String(dealMode===id));modes.append(b);}wrap.append(modes,dealMode==='selected'?dealsPanel({onAdd:addProduct,isAdded,onCart:()=>navigate('Épicerie')}):deals());return wrap;
+}
+async function runSearch(offset=0){
+ if(loading)return;loading=true;const opts={...filters,offset};filters=opts;results=null;render();msg('Recherche auprès d’épiceries.ca…');
+ try{results=await search(opts);msg((results.results.length?'Résultats reçus. Prix indicatifs.':'Aucun résultat.')+(results.rejected?' '+results.rejected+' produit(s) ignoré(s) : données invalides.':''));}
+ catch(e){msg('API indisponible ou réponse invalide : '+e.message+' — réessayer.');}
+ finally{loading=false;if(tab==='Aubaines'&&dealMode==='search')render();}
+}
+function deals(){
+ const s=section('Rabais et produits'),form=el('form'),q=input('Poulet, yogourt, riz…',filters.q,'search');
+ const store=select([['','Tous les magasins'],...Object.entries(STORES)],filters.store);
+ const check=input('','','checkbox');check.checked=filters.discounted;
+ add(form,label('Produit',q),label('Magasin le moins cher',store),add(el('label','','inline'),check,el('span','Rabais seulement')));
+ submit(form,loading?'Recherche…':'Rechercher',()=>{filters={q:q.value,store:store.value,discounted:check.checked,offset:0};return runSearch();});
+ form.querySelector('button').disabled=loading;
+ add(s,form,el('small','Le filtre ne représente pas tout l’assortiment du magasin. Prix indicatifs, à vérifier chez le détaillant.'));
+ add(s,add(el('p'),link('Tester la recherche directement sur épiceries.ca','https://epiceries.ca/api?endpoint=search&'+new URLSearchParams({q:filters.q||'poulet',limit:'2',pretty:'1'}).toString())));
+ if(results){
+  for(const p of results.results){
+   const a=add(el('article'),el('h3',p.name),el('p',STORES[p.store]+' · '+money(p.price)+(p.size?' · '+p.size:'')),el('small',p.unitPrice?.raw&&typeof p.unitPrice.raw==='string'?p.unitPrice.raw:'Prix unitaire non précisé'),el('p',p.updated?'Relevé : '+p.updated.slice(0,10):'Date de relevé inconnue'));
+   const fav=state.favorites.some(x=>x.id===p.id);
+   add(a,add(el('div','','row'),button(isAdded(p)?'✓ Dans la liste':'+ Ajouter à l’épicerie',()=>addProduct(p),isAdded(p)?'added-btn':'primary'),button('Voir l’épicerie',()=>navigate('Épicerie')),button(fav?'Retirer le favori':'Favori',()=>change(st=>{st.favorites=fav?st.favorites.filter(x=>x.id!==p.id):[...st.favorites,{id:p.id,name:p.name}];})),link('Fiche produit','https://epiceries.ca/view?i='+encodeURIComponent(p.id))));
+   s.append(a);
+  }
+  const row=el('div','','row');if(filters.offset>0)row.append(button('Précédent',()=>runSearch(Math.max(0,filters.offset-30))));if(results.hasMore)row.append(button('Suivant',()=>runSearch(filters.offset+30)));s.append(row);
+ }
+ if(state.favorites.length){s.append(el('h3','Favoris'));for(const f of state.favorites)s.append(add(el('div','','row'),el('span',f.name,'grow'),link('Fiche','https://epiceries.ca/view?i='+encodeURIComponent(f.id)),button('Retirer',()=>change(st=>{st.favorites=st.favorites.filter(x=>x.id!==f.id);}))));}
+ return s;
+}
+function recipeView(){
+ const s=section('Recettes');s.append(el('p','Recettes Cooklang : exemples et adaptations originales. Réglages à adapter aux appareils; recettes non validées en cuisine.'));
+ const q=input('Rechercher une recette',recipeFilter,'search');s.append(label('Rechercher une recette',q));q.oninput=()=>{recipeFilter=q.value;const term=recipeFilter.toLowerCase();for(const a of s.querySelectorAll('article'))a.hidden=!a.dataset.search.includes(term);};
+ for(const r of recipes){
+  const a=add(el('article'),el('h3',r.name),el('p',r.equipment.join(' · ')+' · '+r.time));
+  add(a,button('Afficher la recette',async()=>{const res=await fetch('./recipes/'+encodeURIComponent(r.file));if(!res.ok)throw new Error('Recette indisponible.');let pre=a.querySelector('pre');if(!pre){pre=el('pre');a.append(pre);}pre.textContent=await res.text();}));
+  const structured=catalog?.recipes.find(x=>x.id===r.id);
+  if(structured){const quantities=scale(structured,state.portions);a.append(el('small',state.portions+' portions · '+structured.cuisine));a.append(button('Ingrédients ajustés',()=>{let list=a.querySelector('ul');if(list){list.remove();return;}list=el('ul');for(const x of quantities){const i=catalog.ingredients.find(i=>i.id===x.id);list.append(el('li',i.name+' : '+formatQty(x.qty,i.unit)));}a.append(list);}));}
+  a.dataset.search=(r.name+' '+r.equipment.join(' ')+' '+(structured?.cuisine||'')).toLowerCase();a.hidden=!a.dataset.search.includes(recipeFilter.toLowerCase());s.append(a);
+ }
+ return s;
+}
+function menuView(){
+ const s=section('Menu de la semaine');
+ if(!catalog)return add(s,el('p','Chargement du catalogue…'));
+ const portions=input('',String(proposal?.portions||state.portions),'number');portions.min='1';portions.max='30';portions.step='1';
+ add(s,label('Portions par repas',portions),button(planningBusy?'Recherche…':'Proposer 3 repas par jour',async()=>{
+  if(planningBusy)return;const n=Number(portions.value);if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');
+  planningBusy=true;render();try{
+   const groups=await getPlanningGroups();
+   proposal={...proposeOptions(catalog,{menus:{},portions:n,groups,stocks:state.stocks,count:7,maxMinutes:480}),portions:n};
+   selectedMeals={...state.menus};
+  }finally{planningBusy=false;if(tab==='Menu')render();}
+ },'primary'));
+ if(proposal){
+  s.append(el('small',proposal.offerCount?'Suggestions selon les recettes, stocks et aubaines récentes.':'Suggestions selon les recettes et stocks. Aucun prix récent compatible.'));
+  for(const day of proposal.days){
+   const a=add(el('article'),el('h3',day.day));
+   const choices=day.options.map(x=>x.recipe.name);
+   if(selectedMeals[day.day]&&!choices.includes(selectedMeals[day.day]))choices.push(selectedMeals[day.day]);
+   for(const name of choices){
+    const r=catalog.recipes.find(x=>x.name===name),radio=el('input');radio.type='radio';radio.name='meal-'+day.day;radio.value=name;radio.checked=selectedMeals[day.day]===name;radio.onchange=()=>{selectedMeals[day.day]=name;};
+    a.append(add(el('label','','inline'),radio,el('span',name+(r?' · '+(r.minutes>=60?Math.round(r.minutes/60)+' h':r.minutes+' min'):''))));
+   }
+   const skip=el('input');skip.type='radio';skip.name='meal-'+day.day;skip.checked=!selectedMeals[day.day];skip.onchange=()=>{delete selectedMeals[day.day];};a.append(add(el('label','','inline'),skip,el('span','Pas de repas prévu')));s.append(a);
+  }
+  s.append(button('Confirmer le menu',async()=>{const n=Number(portions.value);if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');const menus={...selectedMeals};await change(st=>{st.menus=menus;st.portions=n;});proposal=null;render();},'primary'));
+ }else{
+  for(const d of DAYS){const choices=[['','Aucun repas'],...catalog.recipes.map(r=>[r.name,r.name])];if(state.menus[d]&&!choices.some(v=>v[0]===state.menus[d]))choices.push([state.menus[d],state.menus[d]]);const n=select(choices,state.menus[d]||'');n.setAttribute('aria-label',d);n.onchange=()=>change(st=>{if(n.value)st.menus[d]=n.value;else delete st.menus[d];}).catch(e=>{msg(e.message);render();});s.append(label(d,n));}
+  s.append(button('Enregistrer les portions',()=>change(st=>{st.portions=Number(portions.value);})));
+  const req=requirements(catalog,state.menus,state.portions,state.stocks);
+  if(req.unrecognized.length)s.append(el('small','Repas hors catalogue : '+req.unrecognized.join(', ')+' — ajouter leurs ingrédients manuellement.'));
+  if(req.rows.length)s.append(el('small','Les quantités en sacs ou formats inconnus ne sont pas déduites automatiquement. Ajuster la liste selon ce que vous avez.'),button('Préparer la liste d’épicerie',async()=>{if(!confirm('Calculer les besoins selon le stock connu et remplacer les lignes de menu non cochées ? Les achats manuels restent.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows.filter(r=>r.id!=='eau'));});navigate('Épicerie');},'primary'));
+  if(Object.keys(state.menus).length)s.append(button('Nouvelle semaine',async()=>{if(confirm('Effacer le menu actuel ? La liste d’épicerie et l’inventaire restent.'))await change(st=>{st.menus={};});}));
+ }
+ return s;
+}
+function cartView(){
+ const s=section('Liste d’épicerie'),f=el('form'),name=input('Ex. Lait'),qty=input('Ex. 2 L','1');name.required=qty.required=true;add(f,label('Produit',name),label('Quantité / format',qty));submit(f,'Ajouter',()=>change(st=>st.cart.push({id:uid(),name:name.value.trim(),qty:qty.value.trim(),done:false})));s.append(f);
+ for(const p of state.cart){const ck=input('','','checkbox');ck.checked=p.done;ck.onchange=()=>change(st=>{st.cart.find(x=>x.id===p.id).done=ck.checked;}).catch(e=>{ck.checked=p.done;msg(e.message);});
+ const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Quantité '+p.name);
+ s.append(add(el('article'),add(el('label','','inline'),ck,el('span',p.name)),add(el('div','','row'),quantity,button('Modifier',()=>change(st=>{st.cart.find(x=>x.id===p.id).qty=quantity.value.trim();})),button('Retirer',()=>change(st=>{st.cart=st.cart.filter(x=>x.id!==p.id);})))));}
+ s.append(button('Retirer les achats cochés',async()=>{if(confirm('Retirer uniquement les achats cochés ?'))await change(st=>{st.cart=st.cart.filter(x=>!x.done);});}),el('h3','Commande en ligne'),el('p','Copier la liste puis commander chez le détaillant.'));
+ s.append(button('Copier la liste non cochée',async()=>{await navigator.clipboard.writeText(listText(state.cart));msg('Liste copiée.');}));
+ const delivery=select([['https://www.maxi.ca/','Maxi'],['https://www.superc.ca/','Super C'],['https://www.iga.net/','IGA'],['https://www.metro.ca/','Metro'],['https://www.walmart.ca/','Walmart'],['https://www.provigo.ca/','Provigo']],'https://www.maxi.ca/');
+ s.append(label('Détaillant pour la commande',delivery),button('Ouvrir le site de commande',()=>{if(!state.cart.some(x=>!x.done))throw Error('La liste est vide.');window.location.assign(delivery.value);},'primary'));
+ 
+ return s;
+}
+function stockView(){
+ const s=section('Inventaire'),f=el('form'),name=input('Ex. Poulet'),qty=input('Ex. 900 g'),place=select(['Réfrigérateur','Congélateur','Garde-manger'].map(v=>[v,v]),'Congélateur');name.required=qty.required=true;add(f,label('Aliment',name),label('Quantité approximative',qty),label('Emplacement',place));submit(f,'Ajouter au stock',()=>change(st=>st.stocks.push({id:uid(),name:name.value.trim(),qty:qty.value.trim(),place:place.value})));s.append(f);
+ for(const p of state.stocks){const quantity=input('Quantité',p.qty);quantity.setAttribute('aria-label','Stock '+p.name);s.append(add(el('article'),el('h3',p.name),el('small',p.place),quantity,add(el('div','','row'),button('Modifier',()=>change(st=>{st.stocks.find(x=>x.id===p.id).qty=quantity.value.trim();})),button('Retirer',()=>change(st=>{st.stocks=st.stocks.filter(x=>x.id!==p.id);})))));}
+ return s;
+}
+function cookView(){
+ const s=section('Équipements');s.append(el('p','Catalogue des quatre ressources. Aucun pilotage automatique.'));
+ const desc=['Sauces, soupes et préparations','Riz, légumes et accompagnements','Rôtissage et finition','Cuisson longue et production en lots'];
+ EQUIPMENT.forEach((e,i)=>s.append(add(el('article'),el('h3',e),el('p',desc[i]))));
+ s.append(el('h3','Recettes planifiées'));for(const [day,name] of Object.entries(state.menus)){const r=recipes.find(x=>x.name===name);s.append(add(el('article'),el('h3',day+' · '+name),el('p',r?r.equipment.join(' · ')+' — '+r.time:'Équipement à préciser.')));}return s;
+}
+function settings(){
+ const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.4.0'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
+ s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?'))await change(st=>Object.assign(st,next));}));
+ return s;
+}
+(async()=>{
+ window.cuisineStarted=true;render();
+ try{state=await storage.open();}catch(e){storage.temporary();msg('Stockage inaccessible : '+e.message+' — mode temporaire.');}
+ ready=true;render();
+ try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');const plan=await fetch('./data/planning.json',{signal:controller.signal});if(!plan.ok)throw Error('Catalogue de planification HTTP '+plan.status);catalog=validateCatalog(await plan.json());}finally{clearTimeout(timeout);}}catch(e){msg('Catalogue indisponible : '+e.message);}render();
+ if(!location.pathname.includes('/v04/')&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
+})().catch(e=>{msg('Erreur de démarrage : '+e.message);});
