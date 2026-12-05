@@ -1,6 +1,2338 @@
 {
   "version": 1,
   "source": "https://epiceries.ca/api",
-  "status": "not-generated",
-  "groups": []
+  "generatedAt": "2026-12-05T20:13:36.025Z",
+  "groups": [
+    {
+      "version": 1,
+      "id": "viandes",
+      "origin": "weekly",
+      "updatedAt": "2026-12-05T20:13:36.025Z",
+      "items": [
+        {
+          "label": "Poitrines de poulet",
+          "query": "poitrine de poulet",
+          "product": {
+            "id": "pRMzhDJ43HOk",
+            "name": "avec dos frais paquet familiale Poitrine de poulet",
+            "brand": "",
+            "size": "1kg",
+            "price": 11,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:12:43+00:00",
+            "unitPrice": {
+              "value": 0.83,
+              "unit": "100 g",
+              "raw": "1.10/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 44,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 11,
+                "size": "1kg",
+                "unit": {
+                  "value": 11,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/avec-dos-frais-paquet-familiale-poitrine-de-poulet"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 26,
+            "median": 8.299999999999999,
+            "min": 8.299999999999999,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Cuisses de poulet",
+          "query": "cuisses de poulet",
+          "product": {
+            "id": "QIP4poxY805E",
+            "name": "Cuisses de poulet avec dos",
+            "brand": "Marque maison",
+            "size": "2cuisses",
+            "price": 4.95,
+            "store": "metro",
+            "discounted": true,
+            "updated": "2026-10-29T17:05:37+00:00",
+            "unitPrice": {
+              "value": 0.61,
+              "unit": "100 g",
+              "raw": "0.99/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 9,
+          "comparison": {
+            "rows": [
+              {
+                "store": "superc",
+                "price": 5.45,
+                "size": "2cuisses",
+                "unit": {
+                  "value": 10.9,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-09-03T07:06:58+00:00",
+                "link": "https://www.superc.ca/allees/viandes-et-volailles/poulet-et-dinde/cuisses-pilons-et-ailes/cuisses-de-poulet-avec-dos/p/206006"
+              },
+              {
+                "store": "metro",
+                "price": 6.05,
+                "size": "2cuisses",
+                "unit": {
+                  "value": 12.1,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/viandes-et-volailles/poulet-et-dinde/cuisses-pilons-et-ailes/cuisses-de-poulet-avec-dos/p/206006"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 12.1,
+            "min": 6.6000000000000005,
+            "percent": 49.586776859504134,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Bœuf haché",
+          "query": "boeuf haché",
+          "product": {
+            "id": "7LFwkIHNJYjc",
+            "name": "Nourriture pour chiens humide boeuf haché",
+            "brand": "Pedigree",
+            "size": "375g",
+            "price": 1.5,
+            "store": "provigo",
+            "discounted": true,
+            "updated": "2026-10-29T17:07:49+00:00",
+            "unitPrice": {
+              "value": 0.53,
+              "unit": "100 g",
+              "raw": "0.40/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 9,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 1.75,
+                "size": "375g",
+                "unit": {
+                  "value": 4.699999999999999,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/nourriture-humide-pour-chiens-adultes-repas-hach-a/p/21359778_EA"
+              },
+              {
+                "store": "iga",
+                "price": 2.69,
+                "size": "375g",
+                "unit": {
+                  "value": 7.199999999999999,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/pedigree-nourriture-pour-chiens-avec-bœuf-véritable-haché-adultes-375-g"
+              },
+              {
+                "store": "provigo",
+                "price": 1.5,
+                "size": "375g",
+                "unit": {
+                  "value": 4,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/nourriture-humide-pour-chiens-adultes-repas-hach-a/p/21359778_EA"
+              },
+              {
+                "store": "walmart",
+                "price": 2.28,
+                "size": "",
+                "unit": {
+                  "value": 6.1,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Nourriture-humide-pour-chiens-adultes-PEDIGREE-repas-hach-avec-b-uf-v-ritable/6000199788620"
+              }
+            ],
+            "maxiDelta": 0.6999999999999993,
+            "maxiPercent": 14.893617021276583,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 7.4,
+            "min": 4,
+            "percent": 28.378378378378372,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Filet de porc",
+          "query": "filet de porc",
+          "product": {
+            "id": "WfjK0Ua7zX4y",
+            "name": "Filet de porc pomme érable",
+            "brand": "Maple Leaf",
+            "size": "400g",
+            "price": 15.49,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:14+00:00",
+            "unitPrice": {
+              "value": 0.25,
+              "unit": "100 g",
+              "raw": "3.87/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 13,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 12.99,
+                "size": "400g",
+                "unit": {
+                  "value": 32.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2025-04-17T05:00:40+00:00",
+                "link": "https://www.maxi.ca/fr/filet-de-porc-assaisonn-et-enti-rement-cuit/p/21530762_EA"
+              },
+              {
+                "store": "iga",
+                "price": 15.49,
+                "size": "400g",
+                "unit": {
+                  "value": 38.7,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-17T23:15:48+00:00",
+                "link": "https://www.iga.ca/fr/produits/maple-leaf-filet-de-porc-assaisonné-et-entièrement-cuit-400-g"
+              },
+              {
+                "store": "superc",
+                "price": 12.99,
+                "size": "400g",
+                "unit": {
+                  "value": 32.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2025-12-16T20:09:44+00:00",
+                "link": "https://www.superc.ca/allees/charcuteries-et-plats-prepares/plats-prets-a-manger-et-accompagnements/plats-a-base-de-viande/filet-de-porc-cuit-a-l-erable-et-aux-pommes/p/063100202040"
+              },
+              {
+                "store": "metro",
+                "price": 15.49,
+                "size": "400g",
+                "unit": {
+                  "value": 38.7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-09-03T07:44:12+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/charcuteries-et-plats-prepares/plats-prets-a-manger-et-accompagnements/plats-a-base-de-viande/filet-de-porc-cuit-a-l-erable-et-aux-pommes/p/063100202040"
+              },
+              {
+                "store": "provigo",
+                "price": 14.99,
+                "size": "400g",
+                "unit": {
+                  "value": 37.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2025-03-20T05:00:39+00:00",
+                "link": "https://www.provigo.ca/fr/filet-de-porc-assaisonn-et-enti-rement-cuit/p/21530762_EA"
+              },
+              {
+                "store": "walmart",
+                "price": 9.46,
+                "size": "400g",
+                "unit": {
+                  "value": 23.700000000000003,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2025-10-02T21:42:37+00:00",
+                "link": "https://www.walmart.ca/fr/ip/filet-de-porc-assaisonn-et-entirement-cuit-maple-leaf/6000206728214?classType=REGULAR&athbdg=L1300"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 30,
+            "median": 42.5,
+            "min": 2.5,
+            "percent": 94.11764705882354,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Épaule de porc",
+          "query": "épaule de porc",
+          "product": {
+            "id": "0SblP4pqNRoH",
+            "name": "picnic format familial Rôti d'épaule de porc",
+            "brand": "",
+            "size": "1kg",
+            "price": 8.8,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:12:58+00:00",
+            "unitPrice": {
+              "value": 0.55,
+              "unit": "100 g",
+              "raw": "0.88/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 4,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 8.8,
+                "size": "1kg",
+                "unit": {
+                  "value": 8.8,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/picnic-format-familial-rôti-d-épaule-de-porc"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 22,
+            "median": 8.8,
+            "min": 4.4,
+            "percent": 37.5,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Porc haché",
+          "query": "porc haché",
+          "product": {
+            "id": "nNHKklOtz4RU",
+            "name": "maigre emballage familiale Porc haché",
+            "brand": "",
+            "size": "1kg",
+            "price": 9.9,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:12:58+00:00",
+            "unitPrice": {
+              "value": 0.55,
+              "unit": "100 g",
+              "raw": "0.99/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 8,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 9.9,
+                "size": "1kg",
+                "unit": {
+                  "value": 9.9,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/maigre-emballage-familiale-porc-haché"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 25,
+            "median": 9.9,
+            "min": 5.5,
+            "percent": 44.44444444444445,
+            "unit": "kg"
+          }
+        }
+      ],
+      "errors": [],
+      "truncated": 0,
+      "queryCount": 7
+    },
+    {
+      "version": 1,
+      "id": "poissons",
+      "origin": "weekly",
+      "updatedAt": "2026-12-05T20:13:36.025Z",
+      "items": [
+        {
+          "label": "Saumon",
+          "query": "saumon",
+          "product": {
+            "id": "gr5zK760ikJR",
+            "name": "Natures recipe 5.4kg nourriture pour chien adulte sans grains. saumon",
+            "brand": "Nature's Recipe",
+            "size": "",
+            "price": 35.98,
+            "store": "walmart",
+            "discounted": true,
+            "updated": "2026-10-29T17:14:17+00:00",
+            "unitPrice": {
+              "value": 0.67,
+              "unit": "100 g",
+              "raw": "0.67/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 65,
+          "comparison": {
+            "rows": [
+              {
+                "store": "walmart",
+                "price": 35.98,
+                "size": "5.4kg",
+                "unit": {
+                  "value": 6.7,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Natures-Recipe-5-4KG-Nourriture-pour-Chien-Adulte-Sans-Grains-Saumon/6UH3L4QTX59G"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": null
+        },
+        {
+          "label": "Crevettes",
+          "query": "crevettes",
+          "product": {
+            "id": "rcR8mspqti49",
+            "name": "Crevettes popcorn panées sans queue surgelées",
+            "brand": "BlueWater Seafoods",
+            "size": "325g",
+            "price": 1,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:03+00:00",
+            "unitPrice": {
+              "value": 0.31,
+              "unit": "100 g",
+              "raw": "0.31/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 65,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 1,
+                "size": "325g",
+                "unit": {
+                  "value": 3.1,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/bluewater-seafoods-crevettes-popcorn-sans-queue-panées-325-g"
+              },
+              {
+                "store": "superc",
+                "price": 9.99,
+                "size": "325g",
+                "unit": {
+                  "value": 30.7,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-07-23T07:00:45+00:00",
+                "link": "https://www.superc.ca/allees/produits-surgeles/poissons-et-fruits-de-mer/crevettes-et-fruits-de-mer/crevettes-popcorn-panees-sans-queue-surgelees/p/062218153091"
+              },
+              {
+                "store": "metro",
+                "price": 10.99,
+                "size": "325g",
+                "unit": {
+                  "value": 33.8,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/produits-surgeles/poissons-et-fruits-de-mer/crevettes-et-fruits-de-mer/crevettes-popcorn-panees-sans-queue-surgelees/p/062218153091"
+              },
+              {
+                "store": "walmart",
+                "price": 8.97,
+                "size": "325g",
+                "unit": {
+                  "value": 27.599999999999998,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-07-30T08:05:40+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Crevettes-popcorn-BlueWater-Seafoods-Pan-es-avec-une-chapelure-Panko-croustillante-Congel-Emballage-de-325-g/6V4ZPA66LHQB"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 34,
+            "median": 3.1,
+            "min": 3.1,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Morue",
+          "query": "morue",
+          "product": {
+            "id": "Z4UOyjV7h5e8",
+            "name": "Filets de morue sauvage du Pacifique",
+            "brand": "SeaQuest",
+            "size": "400g",
+            "price": 7.5,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:07:16+00:00",
+            "unitPrice": {
+              "value": 1.25,
+              "unit": "100 g",
+              "raw": "1.88/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 8,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 10.99,
+                "size": "400g",
+                "unit": {
+                  "value": 27.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/filets-de-morue-sauvage-du-pacifique/p/20036614_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 10.99,
+                "size": "400g",
+                "unit": {
+                  "value": 27.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/filets-de-morue-sauvage-du-pacifique/p/20036614_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 21.299999999999997,
+            "min": 12.5,
+            "percent": 41.31455399061032,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Truite",
+          "query": "truite",
+          "product": {
+            "id": "tX51iYTfwOjQ",
+            "name": "Fancy Feast émietté festin de truite, nourriture humide pour chats",
+            "brand": "Purina",
+            "size": "85g",
+            "price": 0.9,
+            "store": "provigo",
+            "discounted": true,
+            "updated": "2026-10-29T17:15:55+00:00",
+            "unitPrice": {
+              "value": 1.06,
+              "unit": "100 g",
+              "raw": "1.06/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 12,
+          "comparison": {
+            "rows": [
+              {
+                "store": "provigo",
+                "price": 1.29,
+                "size": "85g",
+                "unit": {
+                  "value": 15.2,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/fancy-feast-miett-nourriture-humide-pour-chats-fes/p/20302296004_EA"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 6,
+            "median": 12.9,
+            "min": 10.600000000000001,
+            "percent": 17.829457364341074,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Tilapia",
+          "query": "tilapia",
+          "product": {
+            "id": "Nd58SXWTwseD",
+            "name": "Filets de tilapia",
+            "brand": "SeaQuest",
+            "size": "400g",
+            "price": 6.88,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:07:16+00:00",
+            "unitPrice": {
+              "value": 1.38,
+              "unit": "100 g",
+              "raw": "1.72/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 6,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 8.29,
+                "size": "400g",
+                "unit": {
+                  "value": 20.7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/filets-de-tilapia/p/20111565_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 7.99,
+                "size": "400g",
+                "unit": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/filets-de-tilapia/p/20111565_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 18.799999999999997,
+            "min": 13.799999999999999,
+            "percent": 26.59574468085106,
+            "unit": "kg"
+          }
+        }
+      ],
+      "errors": [],
+      "truncated": 1,
+      "queryCount": 5
+    },
+    {
+      "version": 1,
+      "id": "legumes",
+      "origin": "weekly",
+      "updatedAt": "2026-12-05T20:13:36.025Z",
+      "items": [
+        {
+          "label": "Brocoli",
+          "query": "brocoli",
+          "product": {
+            "id": "D3F9OKkAX1cJ",
+            "name": "Lasagne Alfredo au brocoli et au fromage Michelinas",
+            "brand": "Michelina",
+            "size": "255g",
+            "price": 1.5,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:58+00:00",
+            "unitPrice": {
+              "value": 0.59,
+              "unit": "100 g",
+              "raw": "0.59/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 42,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 2.69,
+                "size": "255g",
+                "unit": {
+                  "value": 10.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/lasagne-alfredo-au-brocoli-et-au-fromage-michelina/p/21208630_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 2.99,
+                "size": "255g",
+                "unit": {
+                  "value": 11.7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/lasagne-alfredo-au-brocoli-et-au-fromage-michelina/p/21208630_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 7.800000000000001,
+            "min": 5.8999999999999995,
+            "percent": 24.358974358974372,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Chou-fleur",
+          "query": "chou-fleur",
+          "product": {
+            "id": "TQc76n9sACmd",
+            "name": "Fleurons de chou-fleur surgelé",
+            "brand": "Irresistibles",
+            "size": "500g",
+            "price": 3.99,
+            "store": "metro",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:05+00:00",
+            "unitPrice": {
+              "value": 0.5,
+              "unit": "100 g",
+              "raw": "0.80/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 21,
+          "comparison": {
+            "rows": [
+              {
+                "store": "superc",
+                "price": 4.49,
+                "size": "500g",
+                "unit": {
+                  "value": 9,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-07-23T07:00:45+00:00",
+                "link": "https://www.superc.ca/allees/produits-surgeles/fruits-et-legumes/melanges-et-edamames/fleurons-de-chou-fleur-surgeles/p/059749993784"
+              },
+              {
+                "store": "metro",
+                "price": 3.99,
+                "size": "500g",
+                "unit": {
+                  "value": 8,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/produits-surgeles/fruits-et-legumes/melanges-et-edamames/fleurons-de-chou-fleur-surgeles/p/059749993784"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 9.399999999999999,
+            "min": 4.9,
+            "percent": 46.80851063829787,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Carottes",
+          "query": "carottes",
+          "product": {
+            "id": "JqLwd4A17fOi",
+            "name": "Carottes en sac 10lbs 4.54 kg",
+            "brand": "",
+            "size": "4540g",
+            "price": 2.77,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:16:10+00:00",
+            "unitPrice": {
+              "value": 0.06,
+              "unit": "100 g",
+              "raw": "0.06/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 51,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 6.99,
+                "size": "4540g",
+                "unit": {
+                  "value": 1.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/carottes-en-sac-10lbs-4.54-kg"
+              },
+              {
+                "store": "superc",
+                "price": 9.99,
+                "size": "10lb",
+                "unit": {
+                  "value": 2.2,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-04-02T07:00:30+00:00",
+                "link": "https://www.superc.ca/allees/fruits-et-legumes/legumes/pommes-de-terre-carottes-et-celeris/sac-de-carottes/p/033383450018"
+              },
+              {
+                "store": "metro",
+                "price": 6.99,
+                "size": "10lb",
+                "unit": {
+                  "value": 1.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2025-11-27T08:00:26+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/fruits-et-legumes/legumes/pommes-de-terre-carottes-et-celeris/sac-de-carottes/p/033383450018"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": null
+        },
+        {
+          "label": "Poivrons",
+          "query": "poivrons",
+          "product": {
+            "id": "qhjPz8u7AEIw",
+            "name": "Poivrons rouges Shepherd",
+            "brand": "",
+            "size": "",
+            "price": 1.35,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:15:09+00:00",
+            "unitPrice": {
+              "value": 0.33,
+              "unit": "100 g",
+              "raw": "0.33/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 37,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 1.79,
+                "size": "",
+                "unit": {
+                  "value": 4.4,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/poivrons-rouges-shepherd/p/20964136001_KG"
+              },
+              {
+                "store": "provigo",
+                "price": 2.69,
+                "size": "",
+                "unit": {
+                  "value": 6.6000000000000005,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/poivrons-rouges-shepherd/p/20964136001_KG"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 8,
+            "median": 3.3000000000000003,
+            "min": 3.3000000000000003,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Tomates",
+          "query": "tomates",
+          "product": {
+            "id": "78XQwfO2jBEl",
+            "name": "Tomates Roma",
+            "brand": "Délices du Marché",
+            "size": "",
+            "price": 5,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:14:51+00:00",
+            "unitPrice": {
+              "value": 0.37,
+              "unit": "100 g",
+              "raw": "0.37/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 75,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 5,
+                "size": "1un",
+                "unit": {
+                  "value": 3.7,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-09-29T23:43:30+00:00",
+                "link": "https://www.maxi.ca/fr/tomates-roma/p/20887498001_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 9.5,
+                "size": "1un",
+                "unit": {
+                  "value": 7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-09-29T23:43:30+00:00",
+                "link": "https://www.provigo.ca/fr/tomates-roma/p/20887498001_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 6,
+            "median": 3.7,
+            "min": 3.7,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Pommes de terre",
+          "query": "pommes de terre",
+          "product": {
+            "id": "fLPKnpMm3Fy6",
+            "name": "À-côté comme au restaurant géant vert  asperges. pommes de terre rouges rôties et oignons avec sel de mer et poivre noir concassé",
+            "brand": "Green Giant",
+            "size": "297g",
+            "price": 3.47,
+            "store": "walmart",
+            "discounted": true,
+            "updated": "2026-10-29T17:11:20+00:00",
+            "unitPrice": {
+              "value": 0.01,
+              "unit": "100 g",
+              "raw": "0.01/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 79,
+          "comparison": {
+            "rows": [
+              {
+                "store": "metro",
+                "price": 4.99,
+                "size": "297g",
+                "unit": {
+                  "value": 16.8,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2025-09-10T17:57:36+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/produits-surgeles/fruits-et-legumes/legumes/asperges-pommes-de-terre-rouges-roties-et-oignons-surgeles/p/190569680505"
+              },
+              {
+                "store": "walmart",
+                "price": 3.47,
+                "size": "297g",
+                "unit": null,
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/c-t-comme-au-restaurant-G-ant-Vert-Asperges-pommes-de-terre-rouges-r-ties-et-oignons-avec-sel-de-mer-et-poivre-noir-concass-297-g/12299L8PC0YK"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 0.1,
+            "min": 0.1,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Oignons",
+          "query": "oignons",
+          "product": {
+            "id": "fLPKnpMm3Fy6",
+            "name": "À-côté comme au restaurant géant vert  asperges. pommes de terre rouges rôties et oignons avec sel de mer et poivre noir concassé",
+            "brand": "Green Giant",
+            "size": "297g",
+            "price": 3.47,
+            "store": "walmart",
+            "discounted": true,
+            "updated": "2026-10-29T17:11:20+00:00",
+            "unitPrice": {
+              "value": 0.01,
+              "unit": "100 g",
+              "raw": "0.01/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 37,
+          "comparison": {
+            "rows": [
+              {
+                "store": "metro",
+                "price": 4.99,
+                "size": "297g",
+                "unit": {
+                  "value": 16.8,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2025-09-10T17:57:36+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/produits-surgeles/fruits-et-legumes/legumes/asperges-pommes-de-terre-rouges-roties-et-oignons-surgeles/p/190569680505"
+              },
+              {
+                "store": "walmart",
+                "price": 3.47,
+                "size": "297g",
+                "unit": null,
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/c-t-comme-au-restaurant-G-ant-Vert-Asperges-pommes-de-terre-rouges-r-ties-et-oignons-avec-sel-de-mer-et-poivre-noir-concass-297-g/12299L8PC0YK"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 0.1,
+            "min": 0.1,
+            "percent": 0,
+            "unit": "kg"
+          }
+        }
+      ],
+      "errors": [],
+      "truncated": 2,
+      "queryCount": 8
+    },
+    {
+      "version": 1,
+      "id": "fruits",
+      "origin": "weekly",
+      "updatedAt": "2026-12-05T20:13:36.025Z",
+      "items": [
+        {
+          "label": "Pommes",
+          "query": "pommes",
+          "product": {
+            "id": "NhKTCeEpMcoV",
+            "name": "Pommes Cortland",
+            "brand": "",
+            "size": "",
+            "price": 0.39,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:16:12+00:00",
+            "unitPrice": {
+              "value": 0.19,
+              "unit": "100 g",
+              "raw": "0.19/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 43,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 0.39,
+                "size": "",
+                "unit": {
+                  "value": 1.9,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.maxi.ca/fr/pommes-cortland/p/20914172001_KG"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": null
+        },
+        {
+          "label": "Bananes",
+          "query": "bananes",
+          "product": {
+            "id": "oQXVTjL5P6J1",
+            "name": "Bananes tranchées",
+            "brand": "le Choix du Président",
+            "size": "600g",
+            "price": 4,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:59+00:00",
+            "unitPrice": {
+              "value": 0.67,
+              "unit": "100 g",
+              "raw": "0.67/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 24,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 6.29,
+                "size": "600g",
+                "unit": {
+                  "value": 10.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/bananes-tranch-es/p/21289947_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 4.5,
+                "size": "600g",
+                "unit": {
+                  "value": 7.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/bananes-tranch-es/p/21289947_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 9.200000000000001,
+            "min": 6.7,
+            "percent": 27.17391304347827,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Fraises",
+          "query": "fraises",
+          "product": {
+            "id": "3FxSdqhy21Z9",
+            "name": "Fraises Entières",
+            "brand": "le Choix du Président",
+            "size": "600g",
+            "price": 4,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:59+00:00",
+            "unitPrice": {
+              "value": 0.67,
+              "unit": "100 g",
+              "raw": "0.67/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 46,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 6.29,
+                "size": "600g",
+                "unit": {
+                  "value": 10.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/fraises-enti-res/p/20321043_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 4.5,
+                "size": "600g",
+                "unit": {
+                  "value": 7.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/fraises-enti-res/p/20321043_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 9.200000000000001,
+            "min": 6.7,
+            "percent": 27.17391304347827,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Bleuets",
+          "query": "bleuets",
+          "product": {
+            "id": "h4VAlNjQe5ri",
+            "name": "Tablette de chocolat noir, Açaïs et bleuets",
+            "brand": "Brookside",
+            "size": "235g",
+            "price": 1,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:09:37+00:00",
+            "unitPrice": {
+              "value": 0.43,
+              "unit": "100 g",
+              "raw": "0.43/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 64,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 4.5,
+                "size": "235g",
+                "unit": {
+                  "value": 19.099999999999998,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/chocolat-noir-ar-mes-d-a-a-s-et-de-bleuets/p/21079668_EA"
+              },
+              {
+                "store": "iga",
+                "price": 7.49,
+                "size": "235g",
+                "unit": {
+                  "value": 31.9,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/brookside-chocolat-noir-acai-avec-bleuets-235-g-"
+              },
+              {
+                "store": "superc",
+                "price": 6.99,
+                "size": "235g",
+                "unit": {
+                  "value": 29.700000000000003,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-06-06T00:02:44+00:00",
+                "link": "https://www.superc.ca/allees/collations/collations-sucrees-et-bonbons/chocolat/chocolat-noir-a-saveur-d-acais-et-bleuets/p/068437389778"
+              },
+              {
+                "store": "metro",
+                "price": 5.99,
+                "size": "235g",
+                "unit": {
+                  "value": 25.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/collations/collations-sucrees-et-bonbons/chocolat/chocolat-noir-a-saveur-d-acais-et-bleuets/p/068437389778"
+              },
+              {
+                "store": "provigo",
+                "price": 6.99,
+                "size": "235g",
+                "unit": {
+                  "value": 29.700000000000003,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/chocolat-noir-ar-mes-d-a-a-s-et-de-bleuets/p/21079668_EA"
+              },
+              {
+                "store": "walmart",
+                "price": 5.98,
+                "size": "235g",
+                "unit": {
+                  "value": 25.4,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Chocolat-noir-BROOKSIDE-ar-mes-d-a-a-s-et-de-bleuets-Aliments-prepares-au-Qu-bec-235-g/6000197933725"
+              }
+            ],
+            "maxiDelta": -12.8,
+            "maxiPercent": -67.01570680628274,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 32,
+            "median": 24.6,
+            "min": 4.3,
+            "percent": 82.52032520325203,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Oranges",
+          "query": "oranges",
+          "product": {
+            "id": "usTqdYJmQbxF",
+            "name": "Compliments Oranges 1.36 kg",
+            "brand": "Compliments",
+            "size": "1360g",
+            "price": 2.88,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:12:13+00:00",
+            "unitPrice": {
+              "value": 0.28,
+              "unit": "100 g",
+              "raw": "0.21/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 8,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 6.99,
+                "size": "1360g",
+                "unit": {
+                  "value": 5.1,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.iga.ca/fr/produits/compliments-oranges-1.36-kg"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 28,
+            "median": 4.4,
+            "min": 2.1,
+            "percent": 36.36363636363636,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Raisins",
+          "query": "raisins",
+          "product": {
+            "id": "Sifm6AnF3dHc",
+            "name": "Céréales croque nature raisins et amandes",
+            "brand": "Quaker",
+            "size": "510g",
+            "price": 1,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:04:13+00:00",
+            "unitPrice": {
+              "value": 0.2,
+              "unit": "100 g",
+              "raw": "0.20/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 73,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 5,
+                "size": "510g",
+                "unit": {
+                  "value": 9.8,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/c-r-ales-granola-croque-nature-raisins-secs-et-ama/p/21219817_EA"
+              },
+              {
+                "store": "iga",
+                "price": 1,
+                "size": "510g",
+                "unit": {
+                  "value": 2,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.iga.ca/fr/produits/quaker-croque-nature-granola-céréales-raisins-et-amandes-510-g"
+              },
+              {
+                "store": "superc",
+                "price": 3.99,
+                "size": "510g",
+                "unit": {
+                  "value": 7.800000000000001,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-09-03T07:01:30+00:00",
+                "link": "https://www.superc.ca/allees/garde-manger/cereales-tartinades-et-sirops/granola-et-cereales-sante/cereales-granola-aux-raisins-secs-et-amandes/p/055577105429"
+              },
+              {
+                "store": "metro",
+                "price": 7.49,
+                "size": "510g",
+                "unit": {
+                  "value": 14.7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/garde-manger/cereales-tartinades-et-sirops/granola-et-cereales-sante/cereales-granola-aux-raisins-secs-et-amandes/p/055577105429"
+              },
+              {
+                "store": "provigo",
+                "price": 5,
+                "size": "510g",
+                "unit": {
+                  "value": 9.8,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/c-r-ales-granola-croque-nature-raisins-secs-et-ama/p/21219817_EA"
+              },
+              {
+                "store": "walmart",
+                "price": 4.97,
+                "size": "510g",
+                "unit": {
+                  "value": 9.7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2025-12-16T20:09:44+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Quaker-C-r-ales-granola-Croque-Nature-Raisins-secs-et-amandes/1P5DIOKS1Z5N?classType=REGULAR"
+              }
+            ],
+            "maxiDelta": 7.800000000000001,
+            "maxiPercent": 79.59183673469389,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 34,
+            "median": 9.8,
+            "min": 2,
+            "percent": 79.59183673469389,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Mangues",
+          "query": "mangues",
+          "product": {
+            "id": "d7PGmW48wkeC",
+            "name": "Mangues en morceaux",
+            "brand": "le Choix du Président",
+            "size": "600g",
+            "price": 4,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:59+00:00",
+            "unitPrice": {
+              "value": 0.67,
+              "unit": "100 g",
+              "raw": "0.67/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 17,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 6.29,
+                "size": "600g",
+                "unit": {
+                  "value": 10.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/mangues-en-morceaux/p/20296356_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 4.5,
+                "size": "600g",
+                "unit": {
+                  "value": 7.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/mangues-en-morceaux/p/20296356_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 9.200000000000001,
+            "min": 6.7,
+            "percent": 27.17391304347827,
+            "unit": "kg"
+          }
+        }
+      ],
+      "errors": [],
+      "truncated": 3,
+      "queryCount": 7
+    },
+    {
+      "version": 1,
+      "id": "laitiers",
+      "origin": "weekly",
+      "updatedAt": "2026-12-05T20:13:36.025Z",
+      "items": [
+        {
+          "label": "Cheddar",
+          "query": "cheddar",
+          "product": {
+            "id": "jCcF4LWJyobV",
+            "name": "Cheemo perogies pommes de terre et fromage cheddar",
+            "brand": "",
+            "size": "907g",
+            "price": 2.86,
+            "store": "walmart",
+            "discounted": true,
+            "updated": "2026-10-29T17:16:09+00:00",
+            "unitPrice": {
+              "value": 0.32,
+              "unit": "100 g",
+              "raw": "0.32/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 71,
+          "comparison": {
+            "rows": [
+              {
+                "store": "walmart",
+                "price": 2.86,
+                "size": "907g",
+                "unit": null,
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Cheemo-Perogies-pommes-de-terre-et-fromage-cheddar-907-g/6000191269993"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 19,
+            "median": 3.2,
+            "min": 3.1,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Mozzarella",
+          "query": "mozzarella",
+          "product": {
+            "id": "61Chwj5rIJdy",
+            "name": "P'Tit Quebec Gourmet Fromage râpé  Mozzarella 400 g",
+            "brand": "P'Tit Quebec",
+            "size": "400g",
+            "price": 4.97,
+            "store": "metro",
+            "discounted": true,
+            "updated": "2026-10-29T17:13:32+00:00",
+            "unitPrice": {
+              "value": 0.25,
+              "unit": "100 g",
+              "raw": "1.24/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 56,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 8.49,
+                "size": "400g",
+                "unit": {
+                  "value": 21.200000000000003,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/p-tit-quebec-gourmet-fromage-râpé--mozzarella-400-g"
+              },
+              {
+                "store": "superc",
+                "price": 9.49,
+                "size": "400g",
+                "unit": {
+                  "value": 23.700000000000003,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-08-08T19:25:14+00:00",
+                "link": "https://www.superc.ca/allees/produits-laitiers-et-oeufs/fromages-fins/fromages-rapes-et-tranches/fromage-mozzarella-rape-coupe-epaisse/p/068200479347"
+              },
+              {
+                "store": "metro",
+                "price": 9.99,
+                "size": "400g",
+                "unit": {
+                  "value": 25,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/produits-laitiers-et-oeufs/fromages-fins/fromages-rapes-et-tranches/fromage-mozzarella-rape-coupe-epaisse/p/068200479347"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 14,
+            "median": 25,
+            "min": 12.4,
+            "percent": 90,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Fromage feta",
+          "query": "feta",
+          "product": {
+            "id": "WBmGAfIRDL5P",
+            "name": "Salade de penne et de feta",
+            "brand": "Fontaine Santé",
+            "size": "350g",
+            "price": 4,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:10+00:00",
+            "unitPrice": {
+              "value": 1.42,
+              "unit": "100 g",
+              "raw": "1.14/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 47,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 4,
+                "size": "350g",
+                "unit": {
+                  "value": 11.399999999999999,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/salade-de-penne-la-feta/p/20070122_EA"
+              },
+              {
+                "store": "iga",
+                "price": 7.49,
+                "size": "350g",
+                "unit": {
+                  "value": 21.400000000000002,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/fontaine-santé-salade-de-penne-et-de-feta-350-g"
+              },
+              {
+                "store": "superc",
+                "price": 6.49,
+                "size": "350g",
+                "unit": {
+                  "value": 18.5,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-09-03T07:03:37+00:00",
+                "link": "https://www.superc.ca/allees/charcuteries-et-plats-prepares/plats-prets-a-manger-et-accompagnements/salades/salade-de-penne-et-feta/p/770333001257"
+              },
+              {
+                "store": "metro",
+                "price": 7.99,
+                "size": "350g",
+                "unit": {
+                  "value": 22.799999999999997,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/charcuteries-et-plats-prepares/plats-prets-a-manger-et-accompagnements/salades/salade-de-penne-et-feta/p/770333001257"
+              },
+              {
+                "store": "provigo",
+                "price": 6.99,
+                "size": "350g",
+                "unit": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/salade-de-penne-la-feta/p/20070122_EA"
+              },
+              {
+                "store": "walmart",
+                "price": 6.46,
+                "size": "",
+                "unit": {
+                  "value": 18.5,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.walmart.ca/fr/ip/salade-de-penne-et-fta-fontaine-sant/6000202872463"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 18.6,
+            "min": 11.399999999999999,
+            "percent": 23.655913978494635,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Yogourt grec nature",
+          "query": "yogourt grec nature",
+          "product": {
+            "id": "8gCqpse5UNZX",
+            "name": "Yogourt grec nature 0 %",
+            "brand": "Skotidakis",
+            "size": "1.36kg",
+            "price": 8.99,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:04:45+00:00",
+            "unitPrice": {
+              "value": 0.68,
+              "unit": "100 g",
+              "raw": "0.66/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 6,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 10.29,
+                "size": "1360g",
+                "unit": {
+                  "value": 7.6,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.iga.ca/fr/produits/skotidakis-yogourt-grec-0---nature-1.36-kg"
+              },
+              {
+                "store": "superc",
+                "price": 9.29,
+                "size": "1.36kg",
+                "unit": {
+                  "value": 6.800000000000001,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-08-08T19:29:04+00:00",
+                "link": "https://www.superc.ca/allees/format-economique/marche-frais/lait-et-oeufs/yogourt-grec-nature-0/p/775075110243"
+              },
+              {
+                "store": "metro",
+                "price": 10.29,
+                "size": "1.36kg",
+                "unit": {
+                  "value": 7.6,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/produits-laitiers-et-oeufs/yogourts/yogourts-grecs/yogourt-grec-nature-0/p/775075110243"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 36,
+            "median": 7.6,
+            "min": 6.6000000000000005,
+            "percent": 10.526315789473669,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Œufs",
+          "query": "oeufs",
+          "product": {
+            "id": "aSiUzpoTV4R0",
+            "name": "Oeufs blancs gros en format familial",
+            "brand": "Nutri",
+            "size": "18un",
+            "price": 5.49,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:44+00:00",
+            "unitPrice": {
+              "value": 0.06,
+              "unit": "unité",
+              "raw": "0.30/unité"
+            }
+          },
+          "ranked": true,
+          "matched": 27,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 5.49,
+                "size": "18ea",
+                "unit": {
+                  "value": 0.3,
+                  "unit": "unité"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/nutri-oeufs-blancs-format-familial-gros-18-un"
+              },
+              {
+                "store": "superc",
+                "price": 6.19,
+                "size": "18un",
+                "unit": {
+                  "value": 0.34,
+                  "unit": "unité"
+                },
+                "discounted": false,
+                "date": "2026-08-08T19:25:20+00:00",
+                "link": "https://www.superc.ca/allees/produits-laitiers-et-oeufs/oeufs/oeufs-entiers/gros-oeufs/p/061719011558"
+              },
+              {
+                "store": "walmart",
+                "price": 6.08,
+                "size": "18g",
+                "unit": {
+                  "value": 337.8,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-09-03T08:43:43+00:00",
+                "link": "https://www.walmart.ca/fr/ip/Nutri-18-Gros-ufs-Blancs/6000197532275"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "unité"
+          },
+          "history": {
+            "count": 35,
+            "median": 0.3,
+            "min": 0.06,
+            "percent": 80,
+            "unit": "unité"
+          }
+        },
+        {
+          "label": "Lait",
+          "query": "lait",
+          "product": {
+            "id": "tJXAParGf4O6",
+            "name": "CHAGNON 4 SAISONS LAIT CHOCO 2% 2 L",
+            "brand": "CHAGNON",
+            "size": "2000ml",
+            "price": 6.49,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:15:05+00:00",
+            "unitPrice": {
+              "value": 0.32,
+              "unit": "100 ml",
+              "raw": "0.32/100ml"
+            }
+          },
+          "ranked": true,
+          "matched": 28,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 6.49,
+                "size": "2000ml",
+                "unit": {
+                  "value": 3.2,
+                  "unit": "L"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/chagnon-4-saisons-lait-de-chocolat-2--2-l"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "L"
+          },
+          "history": {
+            "count": 10,
+            "median": 3.5,
+            "min": 3.2,
+            "percent": 8.571428571428566,
+            "unit": "L"
+          }
+        }
+      ],
+      "errors": [],
+      "truncated": 3,
+      "queryCount": 6
+    },
+    {
+      "version": 1,
+      "id": "vegetal",
+      "origin": "weekly",
+      "updatedAt": "2026-12-05T20:13:36.025Z",
+      "items": [
+        {
+          "label": "Tofu nature",
+          "query": "tofu nature",
+          "product": {
+            "id": "qIzSflsD5x2O",
+            "name": "Tofu nature",
+            "brand": "Unisoya",
+            "size": "1.25kg",
+            "price": 6.99,
+            "store": "iga",
+            "discounted": true,
+            "updated": "2026-10-29T17:04:33+00:00",
+            "unitPrice": {
+              "value": 0.56,
+              "unit": "100 g",
+              "raw": "0.56/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 1,
+          "comparison": {
+            "rows": [
+              {
+                "store": "iga",
+                "price": 6.99,
+                "size": "1250g",
+                "unit": {
+                  "value": 5.6000000000000005,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-10-22T07:00:33+00:00",
+                "link": "https://www.iga.ca/fr/produits/unisoya-tofu-extra-ferme-nature-1.25-kg"
+              },
+              {
+                "store": "superc",
+                "price": 7.49,
+                "size": "1.25kg",
+                "unit": {
+                  "value": 6,
+                  "unit": "kg"
+                },
+                "discounted": true,
+                "date": "2026-08-08T19:28:59+00:00",
+                "link": "https://www.superc.ca/allees/format-economique/maison/entretien-menager/tofu-nature/p/062859000228"
+              },
+              {
+                "store": "metro",
+                "price": 7.99,
+                "size": "1.25kg",
+                "unit": {
+                  "value": 6.4,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/fruits-et-legumes/vegetalien-et-vegetarien/tofu-et-tempeh/tofu-nature/p/062859000228"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 34,
+            "median": 5.6000000000000005,
+            "min": 5.6000000000000005,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Lentilles",
+          "query": "lentilles",
+          "product": {
+            "id": "kDfAcypmxGdh",
+            "name": "Lentilles rouges cassées",
+            "brand": "Suraj",
+            "size": "1.8kg",
+            "price": 4.79,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:08:30+00:00",
+            "unitPrice": {
+              "value": 0.25,
+              "unit": "100 g",
+              "raw": "0.27/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 38,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 5.79,
+                "size": "1.8kg",
+                "unit": {
+                  "value": 3.2,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/lentilles-rouges-cass-es/p/20558862_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 2.9,
+            "min": 2.2,
+            "percent": 13.79310344827586,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Pois chiches",
+          "query": "pois chiches",
+          "product": {
+            "id": "PwqGYeF3cKjy",
+            "name": "Pois chiches",
+            "brand": "Suraj",
+            "size": "1.8kg",
+            "price": 5.29,
+            "store": "maxi",
+            "discounted": true,
+            "updated": "2026-10-29T17:09:49+00:00",
+            "unitPrice": {
+              "value": 0.25,
+              "unit": "100 g",
+              "raw": "0.29/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 35,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 6,
+                "size": "1.8kg",
+                "unit": {
+                  "value": 3.3000000000000003,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/pois-chiches/p/20558757_EA"
+              }
+            ],
+            "maxiDelta": 0,
+            "maxiPercent": 0,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 3.3000000000000003,
+            "min": 2.2,
+            "percent": 24.24242424242425,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Haricots noirs",
+          "query": "haricots noirs",
+          "product": {
+            "id": "x5gtcwRmkyWD",
+            "name": "Haricots noirs",
+            "brand": "Mieux-Être",
+            "size": "900g",
+            "price": 2.99,
+            "store": "metro",
+            "discounted": true,
+            "updated": "2026-10-29T17:16:18+00:00",
+            "unitPrice": {
+              "value": 0.33,
+              "unit": "100 g",
+              "raw": "0.33/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 20,
+          "comparison": {
+            "rows": [
+              {
+                "store": "superc",
+                "price": 3.29,
+                "size": "900g",
+                "unit": {
+                  "value": 3.7,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-07-23T07:00:45+00:00",
+                "link": "https://www.superc.ca/allees/garde-manger/pates-riz-et-feves/feves-sechees/haricots-noirs/p/059072053995"
+              },
+              {
+                "store": "metro",
+                "price": 3.79,
+                "size": "900g",
+                "unit": {
+                  "value": 4.2,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.metro.ca/epicerie-en-ligne/allees/garde-manger/pates-riz-et-feves/feves-sechees/haricots-noirs/p/059072053995"
+              }
+            ],
+            "maxiDelta": null,
+            "maxiPercent": null,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 9,
+            "median": 3.3000000000000003,
+            "min": 3.3000000000000003,
+            "percent": 0,
+            "unit": "kg"
+          }
+        },
+        {
+          "label": "Edamames",
+          "query": "edamame",
+          "product": {
+            "id": "EKhF7qNDwgQB",
+            "name": "Edamames",
+            "brand": "le Choix du Président",
+            "size": "500g",
+            "price": 3,
+            "store": "provigo",
+            "discounted": true,
+            "updated": "2026-10-29T17:06:59+00:00",
+            "unitPrice": {
+              "value": 0.6,
+              "unit": "100 g",
+              "raw": "0.60/100g"
+            }
+          },
+          "ranked": true,
+          "matched": 7,
+          "comparison": {
+            "rows": [
+              {
+                "store": "maxi",
+                "price": 4.5,
+                "size": "500g",
+                "unit": {
+                  "value": 9,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.maxi.ca/fr/damames/p/20308556_EA"
+              },
+              {
+                "store": "provigo",
+                "price": 5,
+                "size": "500g",
+                "unit": {
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "discounted": false,
+                "date": "2026-10-29T07:00:19+00:00",
+                "link": "https://www.provigo.ca/fr/damames/p/20308556_EA"
+              }
+            ],
+            "maxiDelta": -1,
+            "maxiPercent": -11.11111111111111,
+            "unit": "kg"
+          },
+          "history": {
+            "count": 37,
+            "median": 10,
+            "min": 6,
+            "percent": 40,
+            "unit": "kg"
+          }
+        }
+      ],
+      "errors": [],
+      "truncated": 0,
+      "queryCount": 5
+    }
+  ]
 }
