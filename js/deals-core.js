@@ -15,7 +15,7 @@ const excluded=/\b(sauce|soupes?|creme|jus|boisson|chips|pates|pizza|croquettes?
 export function eligible(name,query){
  const n=norm(name),q=norm(query);
  if(excluded.test(n))return false;
- if(q==='pommes'&&/\bpommes de terre\b/.test(n))return false;
+ if(q==='pommes'&&/\bpommes? de terre\b/.test(n))return false;
  if(q==='lait'&&/\b(chocolat|amande|soya|coco|avoine|condense|evapore)\b/.test(n))return false;
  if(q==='cheddar'||q==='mozzarella'||q==='feta')return n.includes(q)&&!n.includes('fromage fondu');
  const words=q.split(' ').filter(w=>w.length>2&&!['de','des','du'].includes(w));
@@ -33,7 +33,8 @@ export function unitPrice(p){
 const good=p=>p&&typeof p.id==='string'&&p.id&&typeof p.name==='string'&&p.name&&Object.prototype.hasOwnProperty.call(STORES,p.store)&&typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0;
 export function candidates(rows,query,wanted){
  const all=rows.filter(p=>good(p)&&p.discounted===true&&eligible(p.name,query));
- const valid=all.filter(p=>unitPrice(p)?.unit===wanted);
+ let valid=all.filter(p=>unitPrice(p)?.unit===wanted);
+ if(!valid.length){const measured=all.filter(p=>unitPrice(p));const units=new Set(measured.map(p=>unitPrice(p).unit));if(units.size===1)valid=measured;}
  // Prix comparables seulement dans une requête ciblée; sinon résultat non classé.
  valid.sort((a,b)=>unitPrice(a).value-unitPrice(b).value||a.name.localeCompare(b.name,'fr'));
  return {selected:valid[0]||all[0]||null,matched:all.length,ranked:valid.length>0};
