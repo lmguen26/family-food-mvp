@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateImport,mergeImports,matchIngredient,cookidooLink} from '../v05/js/cookidoo-import.js';
+const ingredient={name:'Chicken breast',original_description:'0.5 kg',preparation:null,quantity:.5,unit:'kg',quantity_status:'parsed_needs_review'};
+const r={source:'cookidoo',kind:'official',id:'r123',title:'Test',servings:4,ingredients:[ingredient],ingredient_status:'review_required',unrecognized_ingredient_count:0};
+const payload={version:'1.0',source:'cookidoo',recipes:[r],failures:[]};
+const catalog={ingredients:[{id:'poulet',name:'Poitrines de poulet',unit:'g'},{id:'oignon',name:'Oignon',unit:'unité'}]};
+test('strict import and idempotent merge',()=>{const d=validateImport(payload);assert.equal(mergeImports(d.recipes,d.recipes).length,1);assert.throws(()=>validateImport({...payload,recipes:[r,r]}));assert.throws(()=>validateImport({...payload,recipes:[{...r,id:'javascript:bad'}]}));});
+test('conservative bilingual mapping and unit conversion',()=>{assert.equal(matchIngredient(ingredient,catalog).qty,500);assert.equal(matchIngredient({...ingredient,name:'poulet'},catalog).status,'unmatched');assert.equal(matchIngredient({...ingredient,name:'cebolla'},catalog).status,'unit_mismatch');assert.equal(matchIngredient({...ingredient,quantity:null,unit:null},catalog).status,'quantity_unknown');});
+test('reject invalid quantity and link',()=>{assert.throws(()=>validateImport({...payload,recipes:[{...r,ingredients:[{...ingredient,quantity:-1}]}]}));assert.throws(()=>cookidooLink('javascript:bad'));assert.equal(cookidooLink('r123'),'https://cookidoo.ca/recipes/recipe/fr-CA/r123');});
