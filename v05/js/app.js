@@ -7,7 +7,11 @@ import * as storage from './storage.js?v=041';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Aubaines','Recettes','Menu','Épicerie','Inventaire'];
 let state=emptyState(),tab='Menu',recipes=[],ready=false,writing=false,loading=false;
-let catalog=null,proposal=null,planningBusy=false,selectedMeals={},dealMode='selected',recipeFilter='',activeDay=0;
+let catalog=null,proposal=null,planningBusy=false,selectedMeals={},dealMode='selected',recipeFilter='',activeDay=(new Date().getDay()+6)%7;
+let planGeneration=0,menuDraft=null;
+const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return localDate(d);};
+function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dateForDay(i){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7+i);return localDate(d);}
 let filters={q:'',discounted:true,store:'',offset:0}, results=null;
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const add=(parent,...children)=>{parent.append(...children);return parent;};
@@ -79,38 +83,72 @@ function recipeView(){
  }
  return s;
 }
+function makeProposal(groups=[]){
+ const p=proposeOptions(catalog,{menus:{},portions:state.portions,groups,stocks:state.stocks,count:7,maxMinutes:480});
+ return {...p,portions:state.portions};
+}
+function readDraft(){
+ try{const d=JSON.parse(localStorage.getItem('family-food-v05-draft')||'null');if(d?.week!==weekKey()||!d.choices||!d.options)return null;
+ for(const day of DAYS){if(!Array.isArray(d.options[day])||d.options[day].length!==3||d.options[day].some(n=>!catalog.recipes.some(r=>r.name===n)))return null;
+ if(d.choices[day]!==undefined&&typeof d.choices[day]!=='string')return null;}return d;
+ }catch{return null;}
+}
+function saveDraft(){if(!menuDraft)return;try{localStorage.setItem('family-food-v05-draft',JSON.stringify(menuDraft));}catch{msg('Brouillon disponible pour cette session seulement.');}}
+function initializeMenu(){
+ if(!catalog||menuDraft)return;
+ const existing=readDraft();if(existing){menuDraft=existing;return;}
+ const p=makeProposal(),options={},choices={};
+ for(const d of p.days){options[d.day]=d.options.map(o=>o.recipe.name);choices[d.day]=state.menus[d.day]||options[d.day][0];}
+ menuDraft={week:weekKey(),options,choices,confirmed:false,edited:Object.keys(state.menus).length>0};
+ saveDraft();
+ const generation=++planGeneration;
+ getPlanningGroups().then(groups=>{
+ if(generation!==planGeneration||!menuDraft||menuDraft.edited||menuDraft.confirmed)return;
+ const p=makeProposal(groups);if(!p.offerCount)return;
+ for(const d of p.days){menuDraft.options[d.day]=d.options.map(o=>o.recipe.name);menuDraft.choices[d.day]=menuDraft.options[d.day][0];}
+ saveDraft();if(tab==='Menu')render();
+ }).catch(()=>{});
+}
+function chooseMeal(day,name){menuDraft.choices[day]=name;menuDraft.edited=true;menuDraft.confirmed=false;++planGeneration;saveDraft();render();}
+async function confirmMenu(){
+ const menus={};for(const d of DAYS){const n=menuDraft.choices[d];if(n)menus[d]=n;}
+ await change(st=>{st.menus=menus;});menuDraft.confirmed=true;menuDraft.edited=true;++planGeneration;saveDraft();render();
+}
+function supperText(){
+ const today=DAYS[(new Date().getDay()+6)%7],name=menuDraft?.choices[today]||'';
+ if(!name)return 'Aucun souper prévu aujourd’hui.';
+ const r=catalog?.recipes.find(r=>r.name===name);
+ return 'Ce soir : '+name+'. '+(r?r.minutes+' minutes, '+state.portions+' portions.':'')+(menuDraft.confirmed?'':' Menu proposé, non confirmé.');
+}
+function recipeDetails(name,s){
+ const r=catalog.recipes.find(x=>x.name===name);if(!r)return;
+ const details=el('details');details.append(el('summary','Voir la recette'),el('h3',name),el('small',state.portions+' portions'));
+ const list=el('ul');for(const x of scale(r,state.portions)){const i=catalog.ingredients.find(i=>i.id===x.id);list.append(el('li',i.name+' : '+formatQty(x.qty,i.unit)));}details.append(list);
+ const pre=el('pre');details.append(pre);let loaded=false;
+ details.ontoggle=async()=>{if(!details.open||loaded)return;try{const res=await fetch('./recipes/'+encodeURIComponent(r.file));if(!res.ok)throw Error('Recette indisponible');pre.textContent=await res.text();loaded=true;}catch(e){pre.textContent=e.message;}};
+ s.append(details);
+}
+function siriExport(){
+ const data={version:1,week:menuDraft.week,confirmed:menuDraft.confirmed,meals:{}};
+ for(const [i,d] of DAYS.entries()){const name=menuDraft.choices[d];if(!name)continue;const r=catalog.recipes.find(x=>x.name===name);data.meals[dateForDay(i)]={name,minutes:r?.minutes||null,portions:state.portions,recipe:r?new URL('./recipes/'+encodeURIComponent(r.file),location.href).href:null};}
+ const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='souper.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);msg('Enregistrer souper.json dans iCloud Drive / Shortcuts et remplacer le fichier précédent.');
+}
 function menuView(){
- const s=section('Menu de la semaine');
- if(!catalog)return add(s,el('p','Chargement du catalogue…'));
- const portions=input('',String(proposal?.portions||state.portions),'number');portions.min='1';portions.max='30';portions.step='1';
- add(s,label('Portions par repas',portions),button(planningBusy?'Recherche…':'Proposer 3 repas par jour',async()=>{
-  if(planningBusy)return;const n=Number(portions.value);if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');
-  planningBusy=true;render();try{
-   const groups=await getPlanningGroups();
-   proposal={...proposeOptions(catalog,{menus:{},portions:n,groups,stocks:state.stocks,count:7,maxMinutes:480}),portions:n};
-   selectedMeals={...state.menus};
-  }finally{planningBusy=false;if(tab==='Menu')render();}
- },'primary'));
- if(proposal){
-  s.append(el('small',proposal.offerCount?'Suggestions selon les recettes, stocks et aubaines récentes.':'Suggestions selon les recettes et stocks. Aucun prix récent compatible.'));
-  const strip=el('div','','week-strip');for(const [i,d] of DAYS.entries()){const b=button(d.slice(0,3),()=>{activeDay=i;render();});b.setAttribute('aria-label',d);b.setAttribute('aria-pressed',String(activeDay===i));if(selectedMeals[d])b.append(el('small','✓'));strip.append(b);}s.append(strip);
-  const day=proposal.days.find(d=>d.day===DAYS[activeDay]);if(day){
-   s.append(el('h3',day.day+' · Trois suggestions'));
-   const choices=day.options.map(x=>x.recipe.name);if(selectedMeals[day.day]&&!choices.includes(selectedMeals[day.day]))choices.push(selectedMeals[day.day]);
-   for(const name of choices){const r=catalog.recipes.find(x=>x.name===name),b=button('',()=>{selectedMeals[day.day]=name;render();},'meal-card');b.setAttribute('aria-pressed',String(selectedMeals[day.day]===name));b.append(foodArt(r),add(el('div','','meal-copy'),el('strong',name),el('small',r?r.minutes+' min · '+r.equipment.join(' · '):'')),el('span',selectedMeals[day.day]===name?'✓':'+','meal-plus'));s.append(b);}
-   s.append(button('Pas de repas prévu',()=>{delete selectedMeals[day.day];render();},'quiet'));
-   s.append(add(el('div','','row'),button('Jour précédent',()=>{activeDay=Math.max(0,activeDay-1);render();}),button('Jour suivant',()=>{activeDay=Math.min(6,activeDay+1);render();})));
-  }
-  s.append(el('p',Object.keys(selectedMeals).length+' repas choisis sur 7','progress-copy'));
-  s.append(button('Confirmer le menu',async()=>{const n=Number(portions.value);if(!Number.isInteger(n)||n<1||n>30)throw Error('Portions invalides.');const menus={...selectedMeals};await change(st=>{st.menus=menus;st.portions=n;});proposal=null;render();},'primary'));
- }else{
-  for(const d of DAYS){const choices=[['','Aucun repas'],...catalog.recipes.map(r=>[r.name,r.name])];if(state.menus[d]&&!choices.some(v=>v[0]===state.menus[d]))choices.push([state.menus[d],state.menus[d]]);const n=select(choices,state.menus[d]||'');n.setAttribute('aria-label',d);n.onchange=()=>change(st=>{if(n.value)st.menus[d]=n.value;else delete st.menus[d];}).catch(e=>{msg(e.message);render();});s.append(label(d,n));}
-  s.append(button('Enregistrer les portions',()=>change(st=>{st.portions=Number(portions.value);})));
-  const req=requirements(catalog,state.menus,state.portions,state.stocks);
-  if(req.unrecognized.length)s.append(el('small','Repas hors catalogue : '+req.unrecognized.join(', ')+' — ajouter leurs ingrédients manuellement.'));
-  if(req.rows.length)s.append(el('small','Les quantités en sacs ou formats inconnus ne sont pas déduites automatiquement. Ajuster la liste selon ce que vous avez.'),button('Préparer la liste d’épicerie',async()=>{if(!confirm('Calculer les besoins selon le stock connu et remplacer les lignes de menu non cochées ? Les achats manuels restent.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows.filter(r=>r.id!=='eau'));});navigate('Épicerie');},'primary'));
-  if(Object.keys(state.menus).length)s.append(button('Nouvelle semaine',async()=>{if(confirm('Effacer le menu actuel ? La liste d’épicerie et l’inventaire restent.'))await change(st=>{st.menus={};});}));
- }
+ const s=section('Menu de la semaine');if(!catalog)return add(s,el('p','Chargement du catalogue…'));
+ initializeMenu();if(!menuDraft)return s;
+ const today=(new Date().getDay()+6)%7;
+ if(new URLSearchParams(location.search).has('souper')&&!window.supperOpened){window.supperOpened=true;activeDay=today;s.append(el('h3',supperText()));recipeDetails(menuDraft.choices[DAYS[today]],s);}
+ const strip=el('div','','week-strip');for(const [i,d] of DAYS.entries()){const b=button(d.slice(0,3),()=>{activeDay=i;render();});b.setAttribute('aria-label',d);b.setAttribute('aria-pressed',String(activeDay===i));b.append(el('small',dateForDay(i).slice(-2)));strip.append(b);}s.append(strip);
+ const day=DAYS[activeDay],name=menuDraft.choices[day],options=[...new Set([name,...(menuDraft.options[day]||[])].filter(Boolean))].slice(0,3);
+ s.append(el('h3',day+(activeDay===today?' · Aujourd’hui':'')),el('small',menuDraft.confirmed?'Menu confirmé':'Menu proposé automatiquement'));
+ if(!name)s.append(el('p','Aucun repas prévu.'));
+ for(const [i,n] of options.entries()){const r=catalog.recipes.find(x=>x.name===n),chosen=n===name,b=button('',()=>chooseMeal(day,n),'meal-card');b.setAttribute('aria-pressed',String(chosen));b.append(foodArt(r),add(el('div','','meal-copy'),el('small',chosen?'Souper prévu':'Autre option'),el('strong',n),el('small',r?r.minutes+' min · '+r.equipment.join(' · '):'')),el('span',chosen?'✓':'+','meal-plus'));s.append(b);}
+ recipeDetails(name,s);
+ const custom=select([['','Choisir une autre recette'],...catalog.recipes.map(r=>[r.name,r.name])]);custom.setAttribute('aria-label','Autre recette');custom.onchange=()=>{if(custom.value)chooseMeal(day,custom.value);};s.append(custom,button('Pas de repas prévu',()=>chooseMeal(day,''),'quiet'));
+ const portions=input('',String(state.portions),'number');portions.min='1';portions.max='30';portions.onchange=()=>change(st=>{st.portions=Number(portions.value);}).catch(e=>{msg(e.message);render();});s.append(label('Portions',portions));
+ s.append(button(menuDraft.confirmed?'Menu confirmé':'Confirmer le menu',confirmMenu,'primary'));
+ if(menuDraft.confirmed)s.append(button('Préparer la liste d’épicerie',async()=>{const req=requirements(catalog,state.menus,state.portions,state.stocks);if(!confirm('Remplacer les lignes de menu non cochées ? Les achats manuels restent.'))return;await change(st=>{st.cart=mergeCart(st.cart,req.rows.filter(r=>r.id!=='eau'));});navigate('Épicerie');},'primary'));
+ s.append(button('Exporter le menu pour Siri',siriExport),button('Nouvelle semaine / autres suggestions',()=>{if(!confirm('Remplacer les suggestions et choix du menu ?'))return;const p=makeProposal();menuDraft={week:weekKey(),options:{},choices:{},confirmed:false,edited:true};for(const d of p.days){const names=d.options.map(x=>x.recipe.name);menuDraft.options[d.day]=names;menuDraft.choices[d.day]=names[0];}++planGeneration;saveDraft();render();},'quiet'));
  return s;
 }
 function cartView(){
@@ -138,9 +176,9 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.5.0'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.5.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
- s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?'))await change(st=>Object.assign(st,next));}));
+ s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?')){menuDraft=null;localStorage.removeItem('family-food-v05-draft');await change(st=>Object.assign(st,next));}}));
  return s;
 }
 (async()=>{
