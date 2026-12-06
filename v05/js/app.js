@@ -3,12 +3,13 @@ import {search} from './api.js?v=011';
 import {dealsPanel,getPlanningGroups} from './deals.js?v=041';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
 import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
+import {validateImport,mergeImports,reviewRecipe,cookidooLink,normalized} from './cookidoo-import.js?v=063';
 import * as storage from './storage.js?v=041';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Aubaines','Recettes','Menu','Épicerie','Inventaire'];
 let state=emptyState(),tab='Menu',recipes=[],ready=false,writing=false,loading=false;
 let catalog=null,proposal=null,planningBusy=false,selectedMeals={},dealMode='selected',recipeFilter='',activeDay=(new Date().getDay()+6)%7;
-let planGeneration=0,menuDraft=null;
+let planGeneration=0,menuDraft=null,cookidooRecipes=[],cookidooBusy=false,cookidooFilter='',recipeSource='local';
 const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return localDate(d);};
 function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dateForDay(i){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7+i);return localDate(d);}
@@ -72,6 +73,37 @@ function deals(){
 }
 function foodArt(r){const image=el('img','','food-art');image.src='./art/'+(r&&['volaille','poisson','porc','boeuf','vegetal'].includes(r.protein)?r.protein:'vegetal')+'.svg';image.alt='';return image;}
 function recipeView(){
+ const tabs=el('div','','row');
+ for(const [id,name] of [['local','Recettes maison'],['cookidoo','Cookidoo ('+cookidooRecipes.length+')']]){
+  const b=button(name,()=>{recipeSource=id;render();});b.setAttribute('aria-pressed',String(recipeSource===id));tabs.append(b);
+ }
+ const body=recipeSource==='cookidoo'?cookidooView():localRecipeView();
+ return add(el('div'),tabs,body);
+}
+function cookidooView(){
+ const s=section('Catalogue Cookidoo privé');s.append(el('p','Importer la sélection JSON depuis Cookidoo Bridge. Les recettes restent sur cet appareil. Les ingrédients reconnus sont des correspondances à confirmer, pas des quantités validées pour la commande.'));
+ const f=input('','','file');f.accept='.json,application/json';s.append(label('Fichier Cookidoo',f),button('Importer la sélection Cookidoo',async()=>{
+  if(cookidooBusy)return;const file=f.files[0];if(!file)throw Error('Choisir cookidoo-selection.json.');if(file.size>2000000)throw Error('Fichier trop volumineux.');
+  cookidooBusy=true;try{const payload=validateImport(JSON.parse(await file.text())),next=mergeImports(cookidooRecipes,payload.recipes);await storage.saveCookidoo(next);cookidooRecipes=next;render();msg(payload.recipes.length+' recettes traitées · '+payload.failures+' échecs signalés par Bridge · '+next.length+' recettes locales.');}finally{cookidooBusy=false;}
+ },'primary'));
+ const filter=input('Filtrer Cookidoo',cookidooFilter,'search');s.append(label('Filtrer Cookidoo',filter));
+ filter.oninput=()=>{cookidooFilter=filter.value;for(const a of s.querySelectorAll('[data-cookidoo]'))a.hidden=!a.dataset.search.includes(normalized(cookidooFilter));};
+ if(!cookidooRecipes.length)s.append(el('p','Aucune recette importée.'));
+ for(const r of cookidooRecipes){
+  const a=add(el('article'),el('h3',r.title),el('p',r.servings===null?'Portions inconnues':r.servings+' portions'),link('Ouvrir dans Cookidoo',cookidooLink(r.id)));
+  a.dataset.cookidoo=r.id;a.dataset.search=normalized(r.title);a.hidden=!a.dataset.search.includes(normalized(cookidooFilter));
+  const rows=catalog?reviewRecipe(r,catalog):[],matched=rows.filter(i=>i.match.id).length,quantities=rows.filter(i=>i.match.status==='review').length;
+  a.append(el('small',matched+'/'+r.ingredients.length+' ingrédients reconnus · '+quantities+' quantités compatibles à revoir'));
+  const d=el('details');d.append(el('summary','Vérifier les ingrédients'));
+  if(!rows.length)d.append(el('p','Aucun ingrédient exploitable. Consulter Cookidoo.'));
+  for(const i of rows){const m=i.match;const row=el('div');row.append(el('strong',i.name),el('p',i.description||'Quantité non précisée'),el('small',m.status==='review'?m.name+' · '+formatQty(m.qty,m.unit)+' — à confirmer':m.status==='unmatched'?'Correspondance inconnue':m.name+' — quantité ou unité à vérifier'));d.append(row);}
+  if(r.unrecognized)d.append(el('p',r.unrecognized+' lignes sources non reconnues.'));
+  a.append(d,button('Retirer du catalogue',async()=>{if(cookidooBusy||!confirm('Retirer cette référence locale ? La recette Cookidoo reste intacte.'))return;cookidooBusy=true;try{const next=cookidooRecipes.filter(x=>x.id!==r.id);await storage.saveCookidoo(next);cookidooRecipes=next;render();}finally{cookidooBusy=false;}}));s.append(a);
+ }
+ s.append(el('p','Les références importées ne participent pas encore au calcul du menu ou de l’épicerie. Les recettes maison restent inchangées.'));
+ return s;
+}
+function localRecipeView(){
  const s=section('Recettes');s.append(el('p','Recettes Cooklang : exemples et adaptations originales. Réglages à adapter aux appareils; recettes non validées en cuisine.'));
  const q=input('Rechercher une recette',recipeFilter,'search');s.append(label('Rechercher une recette',q));q.oninput=()=>{recipeFilter=q.value;const term=recipeFilter.toLowerCase();for(const a of s.querySelectorAll('article'))a.hidden=!a.dataset.search.includes(term);};
  for(const r of recipes){
@@ -176,7 +208,7 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.5.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.6.3'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub. La sauvegarde actuelle ne contient pas le catalogue Cookidoo; conserver le fichier source Bridge.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?')){menuDraft=null;localStorage.removeItem('family-food-v05-draft');await change(st=>Object.assign(st,next));}}));
  return s;
@@ -184,6 +216,7 @@ function settings(){
 (async()=>{
  window.cuisineStarted=true;render();
  try{state=await storage.open();}catch(e){storage.temporary();msg('Stockage inaccessible : '+e.message+' — mode temporaire.');}
+ try{cookidooRecipes=await storage.loadCookidoo();if(!Array.isArray(cookidooRecipes))throw Error('Format local inattendu');}catch(e){cookidooRecipes=[];msg('Catalogue Cookidoo local inaccessible : '+e.message);}
  ready=true;render();
  try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');const plan=await fetch('./data/planning.json',{signal:controller.signal});if(!plan.ok)throw Error('Catalogue de planification HTTP '+plan.status);catalog=validateCatalog(await plan.json());}finally{clearTimeout(timeout);}}catch(e){msg('Catalogue indisponible : '+e.message);}render();
  if(false&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
