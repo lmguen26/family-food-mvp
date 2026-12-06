@@ -13,12 +13,12 @@ test('V0.5 navigation fixe, choix quotidien et liste persistante',async({page})=
  await expect(page.getByRole('heading',{name:'Mardi · Trois suggestions'})).toBeVisible();
  await page.locator('.meal-card').first().click();
  await page.getByRole('button',{name:'Confirmer le menu'}).click();
- await expect(page.getByLabel('Lundi',{exact:true})).not.toHaveValue('');
+ await expect(page.locator('select[aria-label="Lundi"]')).not.toHaveValue('');
  page.on('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Préparer la liste d’épicerie'}).click();
  await expect(page.getByRole('heading',{name:'Liste d’épicerie'})).toBeVisible();
  expect(await page.getByRole('checkbox').count()).toBeGreaterThan(0);
- await page.reload();await expect(page.getByLabel('Lundi',{exact:true})).not.toHaveValue('');
+ await page.reload();await expect(page.locator('select[aria-label="Lundi"]')).not.toHaveValue('');
  await page.getByRole('button',{name:'Recettes',exact:true}).click();
  await expect(page.locator('.recipe-card')).toHaveCount(35);
  await expect(page.locator('.food-art').first()).toBeVisible();
@@ -26,5 +26,5 @@ test('V0.5 navigation fixe, choix quotidien et liste persistante',async({page})=
  await page.getByText('+ Ajouter un aliment',{exact:true}).click();
  await page.getByLabel('Aliment').fill('Riz');await page.getByLabel('Quantité approximative').fill('2 kg');
  await page.getByRole('button',{name:'Ajouter au stock'}).click();await expect(page.getByRole('heading',{name:'Riz'})).toBeVisible();
- await page.goto('./v04/');await expect(page.getByRole('heading',{name:'Menu de la semaine'})).toBeVisible();await expect(page.getByLabel('Lundi',{exact:true})).toHaveValue('');
+ await page.goto('./v04/');await expect(page.getByRole('heading',{name:'Menu de la semaine'})).toBeVisible();await expect(page.locator('select[aria-label="Lundi"]')).toHaveValue('');
 });
