@@ -1,0 +1,2 @@
+# V0.6.3.1
+Import 1.0 et 1.1. Rendement sans unité conservé, jamais assimilé aux portions. Identifiants Vorwerk observés associés à cinq ingrédients du catalogue; priorité à l'identifiant connu. Intervalles conservés; cuillères et unités culinaires non converties automatiquement. Aucun calcul des achats. Les anciens exports restent importables, mais les descriptions non analysées nécessitent un nouvel export 1.1. Données privées non publiées. Tests synthétiques. Aucune fusion.
