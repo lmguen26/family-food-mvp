@@ -36,3 +36,13 @@ export async function saveCooklang(rows){
  if(backend!=='IndexedDB')throw Error('Stockage durable indisponible.');
  return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);tx.objectStore('state').put(rows,'cooklang-v1');});
 }
+
+export async function loadCalendar(){
+ if(backend==='memory')return null;
+ if(backend!=='IndexedDB')throw Error('Stockage non initialisé.');
+ return bounded(new Promise((resolve,reject)=>{const r=db.transaction('state').objectStore('state').get('calendar-v1');r.onsuccess=()=>resolve(r.result??null);r.onerror=()=>reject(r.error);}));
+}
+export async function saveCalendar(value){
+ if(backend!=='IndexedDB')throw Error('Stockage durable indisponible.');
+ return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);tx.objectStore('state').put(value,'calendar-v1');});
+}
