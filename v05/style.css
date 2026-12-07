@@ -8,3 +8,5 @@
 .cookidoo-photo{width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
 
 .nutrition-group{padding:.45rem .6rem;border-left:2px solid #b6c9bf;margin:.4rem 0;overflow-wrap:anywhere}.nutrition-group p{margin:.25rem 0}
+
+[data-cooklang] pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto}

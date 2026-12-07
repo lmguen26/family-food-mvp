@@ -26,3 +26,13 @@ export async function saveCookidoo(rows){
  if(backend!=='IndexedDB')throw Error('Stockage non initialisé.');
  return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);tx.objectStore('state').put(rows,'cookidoo-v1');});
 }
+
+export async function loadCooklang(){
+ if(backend==='memory')return [];
+ if(backend!=='IndexedDB')throw Error('Stockage non initialisé.');
+ return bounded(new Promise((resolve,reject)=>{const r=db.transaction('state').objectStore('state').get('cooklang-v1');r.onsuccess=()=>resolve(r.result===undefined?[]:r.result);r.onerror=()=>reject(r.error);}));
+}
+export async function saveCooklang(rows){
+ if(backend!=='IndexedDB')throw Error('Stockage durable indisponible.');
+ return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);tx.objectStore('state').put(rows,'cooklang-v1');});
+}
