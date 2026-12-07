@@ -34,12 +34,33 @@ export function safeCookidooUrl(value,photo=false){
  try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.port)return null;const domains=photo?['tmecosys.com','cookidoo.ca','cookidoo.com']:['cookidoo.ca'];return domains.some(d=>u.hostname===d||u.hostname.endsWith('.'+d))?u.href:null;}catch{return null;}
 }
 export const recipeKey=r=>(r.kind||'official')+':'+r.id;
+// Nutrition is an opaque JSON source document, not a normalized nutrient table.
+// Bound the traversal to avoid oversized or deeply nested input.
+export function validateNutrition(value){
+ if(value===null)return null;
+ if(!value||typeof value!=='object'||Array.isArray(value)||value.source!=='cookidoo'||Object.keys(value).length!==2||!value.groups||typeof value.groups!=='object')throw Error('Nutrition Cookidoo invalide.');
+ let count=0;
+ function copy(v,depth){
+  if(++count>20000||depth>24)throw Error('Nutrition Cookidoo trop complexe.');
+  if(v===null||typeof v==='boolean')return v;
+  if(typeof v==='number'&&Number.isFinite(v))return v;
+  if(typeof v==='string'&&v.length<=10000)return v;
+  if(Array.isArray(v))return v.map(x=>copy(x,depth+1));
+  if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype){
+   const pairs=Object.entries(v);if(pairs.some(([k])=>k.length>300||['__proto__','constructor','prototype'].includes(k)))throw Error('Clé nutrition invalide.');
+   return Object.fromEntries(pairs.map(([k,x])=>[k,copy(x,depth+1)]));
+  }
+  throw Error('Valeur nutrition invalide.');
+ }
+ return {source:'cookidoo',groups:copy(value.groups,0)};
+}
 export function validateImport(p){
- if(!p||!['1.0','1.1','1.2','1.3'].includes(p.version)||p.source!=='cookidoo'||!Array.isArray(p.recipes)||p.recipes.length>300||!Array.isArray(p.failures)||p.failures.length>300)throw Error('Export Cookidoo incompatible.');
+ if(!p||!['1.0','1.1','1.2','1.3','1.4'].includes(p.version)||p.source!=='cookidoo'||!Array.isArray(p.recipes)||p.recipes.length>300||!Array.isArray(p.failures)||p.failures.length>300)throw Error('Export Cookidoo incompatible.');
  const seen=new Set();
  const recipes=p.recipes.map(r=>{
-  if(!r||r.source!=='cookidoo'||!['official','created'].includes(r.kind)||(r.kind==='created'&&!['1.2','1.3'].includes(p.version))||typeof r.id!=='string'||!(r.kind==='official'?/^r[0-9]{1,20}$/:/^[A-Za-z0-9_-]{1,100}$/).test(r.id)||seen.has(recipeKey(r))||!str(r.title,250)||!(r.servings===null||Number.isInteger(r.servings)&&r.servings>0&&r.servings<=1e7)||!Array.isArray(r.ingredients)||r.ingredients.length>300||!['review_required','unavailable'].includes(r.ingredient_status)||!(r.unrecognized_ingredient_count===null||Number.isInteger(r.unrecognized_ingredient_count)&&r.unrecognized_ingredient_count>=0))throw Error('Recette Cookidoo invalide.');
+  if(!r||r.source!=='cookidoo'||!['official','created'].includes(r.kind)||(r.kind==='created'&&!['1.2','1.3','1.4'].includes(p.version))||typeof r.id!=='string'||!(r.kind==='official'?/^r[0-9]{1,20}$/:/^[A-Za-z0-9_-]{1,100}$/).test(r.id)||seen.has(recipeKey(r))||!str(r.title,250)||!(r.servings===null||Number.isInteger(r.servings)&&r.servings>0&&r.servings<=1e7)||!Array.isArray(r.ingredients)||r.ingredients.length>300||!['review_required','unavailable'].includes(r.ingredient_status)||!(r.unrecognized_ingredient_count===null||Number.isInteger(r.unrecognized_ingredient_count)&&r.unrecognized_ingredient_count>=0))throw Error('Recette Cookidoo invalide.');
   if(p.version!=='1.0'&&(r.servings!==null||r.yield_unit!==null||!(r.yield_value===null||Number.isInteger(r.yield_value)&&r.yield_value>0&&r.yield_value<=1e7)))throw Error('Rendement source invalide.');
+  const nutrition=p.version==='1.4'?validateNutrition(r.nutrition):null;
   seen.add(recipeKey(r));
   const ingredients=r.ingredients.map(i=>{
    if(!i||!str(i.name,300)||typeof i.original_description!=='string'||i.original_description.length>2000||!(i.preparation===null||typeof i.preparation==='string'&&i.preparation.length<=2000)||!(i.quantity===null||finite(i.quantity))||!(i.unit===null||Object.hasOwn(units,i.unit)||culinary.has(i.unit))||!['parsed_needs_review','unresolved'].includes(i.quantity_status)||((i.quantity===null)!==(i.unit===null))||(i.quantity_status==='unresolved'&&i.quantity!==null))throw Error('Ingrédient Cookidoo invalide.');
@@ -47,12 +68,12 @@ export function validateImport(p){
    if(!(i.source_id===undefined||i.source_id===null||str(i.source_id,300)))throw Error('Identifiant ingrédient invalide.');
    return {source_id:i.source_id??null,name:i.name,description:i.original_description,preparation:i.preparation,quantity:i.quantity,quantity_max:max,unit:i.unit,quantity_status:i.quantity_status};
   });
-  return {id:r.id,kind:r.kind,image:safeCookidooUrl(r.image,true),url:safeCookidooUrl(r.url),title:r.title,servings:null,yield_value:p.version!=='1.0'?r.yield_value:r.servings,yield_unit:null,ingredients,ingredient_status:r.ingredient_status,unrecognized:r.unrecognized_ingredient_count};
+  return {id:r.id,kind:r.kind,image:safeCookidooUrl(r.image,true),url:safeCookidooUrl(r.url),title:r.title,servings:null,yield_value:p.version!=='1.0'?r.yield_value:r.servings,yield_unit:null,ingredients,ingredient_status:r.ingredient_status,unrecognized:r.unrecognized_ingredient_count,nutrition,nutrition_export_version:p.version};
  });
  return {recipes,failures:p.failures.length};
 }
 export function mergeImports(previous,incoming){
- const rows=new Map(previous.map(r=>[recipeKey(r),r]));for(const r of incoming)rows.set(recipeKey(r),r);
+ const rows=new Map(previous.map(r=>[recipeKey(r),r]));for(const r of incoming){const old=rows.get(recipeKey(r));const legacy=r.nutrition_export_version!=='1.4';rows.set(recipeKey(r),legacy&&old?.nutrition_export_version==='1.4'?{...r,nutrition:old.nutrition,nutrition_export_version:'1.4'}:r);}
  if(rows.size>300)throw Error('Limite locale de 300 recettes Cookidoo.');
  return [...rows.values()];
 }
