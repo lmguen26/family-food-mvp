@@ -3,13 +3,15 @@ import {search} from './api.js?v=011';
 import {dealsPanel,getPlanningGroups} from './deals.js?v=041';
 import {inCart,addOffer} from './deal-ui-core.js?v=031';
 import {validateCatalog,proposeOptions,requirements,formatQty,mergeCart,scale,reviewedRequirements} from './planning.js?v=031';
-import {validateImport,mergeImports,reviewRecipe,cookidooLink,normalized,recipeKey,safeCookidooUrl} from './cookidoo-import.js?v=065';
-import * as storage from './storage.js?v=041';
+import {validateImport,mergeImports,reviewRecipe,cookidooLink,normalized,recipeKey,safeCookidooUrl} from './cookidoo-import.js?v=0651';
+import * as storage from './storage.js?v=0651';
+import {makeCooklang,mergeCooklang,MAX_FILE,MAX_TOTAL} from './cooklang-inbox.js?v=0651';
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), notice=$('#notice');
 const sections=['Aubaines','Recettes','Menu','Épicerie','Inventaire'];
 let state=emptyState(),tab='Menu',recipes=[],ready=false,writing=false,loading=false;
 let catalog=null,proposal=null,planningBusy=false,selectedMeals={},dealMode='selected',recipeFilter='',activeDay=(new Date().getDay()+6)%7;
 let planGeneration=0,menuDraft=null,cookidooRecipes=[],cookidooBusy=false,cookidooFilter='',recipeSource='local';
+let cooklangRecipes=[],cooklangBusy=false,cooklangFilter='',cooklangLoadFailed=false;
 const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return localDate(d);};
 function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dateForDay(i){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7+i);return localDate(d);}
@@ -74,11 +76,40 @@ function deals(){
 function foodArt(r){const image=el('img','','food-art');image.src='./art/'+(r&&['volaille','poisson','porc','boeuf','vegetal'].includes(r.protein)?r.protein:'vegetal')+'.svg';image.alt='';return image;}
 function recipeView(){
  const tabs=el('div','','row');
- for(const [id,name] of [['local','Recettes maison'],['cookidoo','Cookidoo ('+cookidooRecipes.length+')']]){
+ for(const [id,name] of [['local','Recettes maison'],['cookidoo','Cookidoo ('+cookidooRecipes.length+')'],['cooklang','Cooklang ('+cooklangRecipes.length+')']]){
   const b=button(name,()=>{recipeSource=id;render();});b.setAttribute('aria-pressed',String(recipeSource===id));tabs.append(b);
  }
- const body=recipeSource==='cookidoo'?cookidooView():localRecipeView();
+ const body=recipeSource==='cookidoo'?cookidooView():recipeSource==='cooklang'?cooklangView():localRecipeView();
  return add(el('div'),tabs,body);
+}
+function downloadCooklang(r){
+ const a=el('a'),url=URL.createObjectURL(new Blob([r.bytes],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=r.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function cooklangView(){
+ const s=section('Atelier Cooklang — recettes importées');s.append(el('p','Importer des fichiers .cook UTF-8. Les originaux restent sur cet appareil. L’aperçu des ingrédients et étapes est à vérifier ; il ne sert pas encore à calculer les achats.'));
+ if(cooklangLoadFailed){s.append(el('p','Catalogue inaccessible. Réouvrir l’application avant tout import.'));return s;}
+ if(storage.mode()!=='IndexedDB'){s.append(el('p','Stockage durable indisponible : import désactivé pour protéger les originaux.'));return s;}
+ const f=input('','','file');f.accept='.cook,text/plain';f.multiple=true;
+ s.append(label('Fichiers Cooklang',f),button('Importer les fichiers Cooklang',async()=>{
+  if(cooklangBusy)return;const files=[...f.files];if(!files.length)throw Error('Choisir au moins un fichier .cook.');
+  if(files.length>100||files.reduce((n,x)=>n+x.size,0)>MAX_TOTAL)throw Error('Lot trop volumineux (100 fichiers / 8 Mo).');
+  cooklangBusy=true;try{const incoming=[],errors=[];for(const file of files){try{if(file.size>MAX_FILE)throw Error('Fichier trop volumineux.');incoming.push(await makeCooklang(file.name,new Uint8Array(await file.arrayBuffer())));}catch(e){errors.push(file.name+' : '+e.message);}}
+   const result=mergeCooklang(cooklangRecipes,incoming);await storage.saveCooklang(result.rows);cooklangRecipes=result.rows;render();msg(result.added+' ajout(s) · '+result.duplicates+' doublon(s) · '+errors.length+' erreur(s). '+errors.join(' | '));
+  }finally{cooklangBusy=false;}
+ },'primary'));
+ const filter=input('Filtrer Cooklang',cooklangFilter,'search');s.append(label('Filtrer Cooklang',filter));filter.oninput=()=>{cooklangFilter=filter.value;for(const a of s.querySelectorAll('[data-cooklang]'))a.hidden=!a.dataset.search.includes(normalized(cooklangFilter));};
+ if(!cooklangRecipes.length)s.append(el('p','Aucune recette Cooklang importée.'));
+ for(const r of cooklangRecipes){const p=r.preview,a=add(el('article'),el('h3',p.title),el('small',r.filename+' · À vérifier'));a.dataset.cooklang=r.id;a.dataset.search=normalized(p.title+' '+r.filename);a.hidden=!a.dataset.search.includes(normalized(cooklangFilter));
+  a.append(el('p',p.ingredients.length+' ingrédient(s) · '+p.equipment.length+' équipement(s) · '+p.timers.length+' minuterie(s) · '+p.steps.length+' ligne(s) d’instruction'));
+  const details=el('details');details.append(el('summary','Aperçu et avertissements'));
+  for(const w of p.warnings)details.append(el('p',w));
+  for(const [name,items] of [['Ingrédients',p.ingredients],['Équipements',p.equipment],['Minuteries',p.timers]]){details.append(el('h4',name));for(const x of items)details.append(el('p',(x.name||'Minuterie')+(x.raw?' · '+x.raw:'')+(x.optional?' · facultatif':'')+(x.reference?' · sous-recette':'')));}
+  details.append(el('h4','Métadonnées'));for(const m of p.metadata)details.append(el('pre',m.format==='yaml'?m.text:m.key+': '+m.value));
+  details.append(el('h4','Instructions'));for(const x of p.steps)details.append(el('p',(x.section?x.section+' — ':'')+x.text));
+  const original=el('details');original.append(el('summary','Document original'),el('pre',r.source));
+  a.append(details,original,button('Exporter le fichier .cook',()=>downloadCooklang(r)),button('Retirer du catalogue',async()=>{if(cooklangBusy||!confirm('Retirer cet original du catalogue local ?'))return;cooklangBusy=true;try{const next=cooklangRecipes.filter(x=>x.id!==r.id);await storage.saveCooklang(next);cooklangRecipes=next;render();}finally{cooklangBusy=false;}}));s.append(a);
+ }
+ return s;
 }
 function nutritionDetails(r){
  const d=el('details');d.append(el('summary','Nutrition Cookidoo'));
@@ -219,7 +250,7 @@ function cookView(){
 }
 function settings(){
  const s=section('Paramètres et sauvegarde'),f=el('form'),n=input('',String(state.portions),'number');n.min='1';n.max='30';n.required=true;add(f,label('Portions familiales habituelles (indicatif)',n));submit(f,'Enregistrer',()=>change(st=>{st.portions=Number(n.value);}));s.append(f);
- const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.6.5'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub. La sauvegarde actuelle ne contient pas le catalogue Cookidoo; conserver le fichier source Bridge.'));
+ const file=input('','','file');file.accept='.json,application/json';s.append(el('p','Stockage : '+storage.mode()+' · Version 0.6.5.1'));s.append(el('p','Exporter régulièrement : les données locales peuvent être effacées par le navigateur. Aucun transfert vers GitHub. La sauvegarde actuelle ne contient pas les catalogues Cookidoo et Cooklang ; conserver les exports originaux.'));
  s.append(button('Exporter JSON',()=>{const a=el('a');const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download='cuisine-familiale.local.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  s.append(label('Importer une sauvegarde',file),button('Restaurer (remplace les données)',async()=>{const selected=file.files[0];if(!selected)throw new Error('Choisir un fichier JSON.');if(selected.size>2000000)throw new Error('Fichier trop volumineux.');const next=validateState(JSON.parse(await selected.text()));if(confirm('Remplacer toutes les données locales ?')){menuDraft=null;localStorage.removeItem('family-food-v05-draft');await change(st=>Object.assign(st,next));}}));
  return s;
@@ -228,6 +259,7 @@ function settings(){
  window.cuisineStarted=true;render();
  try{state=await storage.open();}catch(e){storage.temporary();msg('Stockage inaccessible : '+e.message+' — mode temporaire.');}
  try{cookidooRecipes=await storage.loadCookidoo();if(!Array.isArray(cookidooRecipes))throw Error('Format local inattendu');}catch(e){cookidooRecipes=[];msg('Catalogue Cookidoo local inaccessible : '+e.message);}
+ try{cooklangRecipes=await storage.loadCooklang();if(!Array.isArray(cooklangRecipes))throw Error('Format local inattendu');}catch(e){cooklangLoadFailed=true;msg('Catalogue Cooklang inaccessible : '+e.message);}
  ready=true;render();
  try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const res=await fetch('./data/recipes.json',{signal:controller.signal});if(!res.ok)throw new Error('Catalogue HTTP '+res.status);recipes=await res.json();if(!Array.isArray(recipes))throw new Error('Catalogue invalide');const plan=await fetch('./data/planning.json',{signal:controller.signal});if(!plan.ok)throw Error('Catalogue de planification HTTP '+plan.status);catalog=validateCatalog(await plan.json());}finally{clearTimeout(timeout);}}catch(e){msg('Catalogue indisponible : '+e.message);}render();
  if(false&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('Cache hors ligne indisponible',e);});
