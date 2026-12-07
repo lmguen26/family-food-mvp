@@ -20,3 +20,22 @@ test('mixed export 1.3 preserves kind, safe image and recipe identity',()=>{
  assert.equal(safeCookidooUrl('https://tmecosys.com.evil.example/x',true),null);
 });
 test('mixed legacy 1.2 import',()=>{const created={...r,kind:'created',id:'LOCAL_TEST',servings:null,yield_value:4,yield_unit:null,ingredients:[{...ingredient,quantity_max:null}]};assert.equal(validateImport({...payload,version:'1.2',recipes:[created]}).recipes[0].kind,'created');});
+
+const v14recipe={...r,servings:null,yield_value:4,yield_unit:null,image:null,url:null,ingredients:[{...ingredient,quantity_max:null}],nutrition:{source:'cookidoo',groups:[{basis:'100 g',nutrients:[{name:'energy',value:123,unit:'kcal'},{name:'fat',value:0,unit:'g'}]}]}};
+const v14={...payload,version:'1.4',recipes:[v14recipe]};
+test('1.4 preserves original nutrition, including zero and source basis',()=>{
+ const rows=validateImport(v14).recipes;assert.deepEqual(rows[0].nutrition,v14recipe.nutrition);assert.notEqual(rows[0].nutrition,v14recipe.nutrition);assert.equal(rows[0].servings,null);
+ const created={...v14recipe,kind:'created',id:'LOCAL_TEST',nutrition:{source:'cookidoo',groups:{portion:{energy:450,unit:'kcal'}}}};
+ assert.deepEqual(validateImport({...v14,recipes:[created]}).recipes[0].nutrition,created.nutrition);
+});
+test('1.4 explicit null is unknown; missing or malformed nutrition rejected',()=>{
+ assert.equal(validateImport({...v14,recipes:[{...v14recipe,nutrition:null}]}).recipes[0].nutrition,null);
+ for(const nutrition of [undefined,{}, {source:'other',groups:[]},{source:'cookidoo',groups:'bad'}, {source:'cookidoo',groups:[Infinity]}, {source:'cookidoo',groups:JSON.parse('{"__proto__":{"polluted":true}}')}])assert.throws(()=>validateImport({...v14,recipes:[{...v14recipe,nutrition}]}));
+ let groups={};for(let i=0;i<30;i++)groups={next:groups};assert.throws(()=>validateImport({...v14,recipes:[{...v14recipe,nutrition:{source:'cookidoo',groups}}]}));
+});
+test('legacy reimport preserves newer nutrition, fresh 1.4 null replaces old source',()=>{
+ const current=validateImport(v14).recipes,old=validateImport(payload).recipes;
+ assert.deepEqual(mergeImports(current,old)[0].nutrition,v14recipe.nutrition);
+ assert.equal(mergeImports(current,validateImport({...v14,recipes:[{...v14recipe,nutrition:null}]}).recipes)[0].nutrition,null);
+ assert.equal(old[0].nutrition,null);
+});
