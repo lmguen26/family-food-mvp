@@ -1,13 +1,13 @@
 {
   "version": 1,
   "source": "https://epiceries.ca/api",
-  "generatedAt": "2026-12-05T20:44:14.791Z",
+  "generatedAt": "2026-12-09T00:24:42.210Z",
   "groups": [
     {
       "version": 1,
       "id": "viandes",
       "origin": "weekly",
-      "updatedAt": "2026-12-05T20:44:14.791Z",
+      "updatedAt": "2026-12-09T00:24:42.210Z",
       "items": [
         {
           "label": "Poitrines de poulet",
@@ -324,7 +324,7 @@
       "version": 1,
       "id": "poissons",
       "origin": "weekly",
-      "updatedAt": "2026-12-05T20:44:14.791Z",
+      "updatedAt": "2026-12-09T00:24:42.210Z",
       "items": [
         {
           "label": "Saumon",
@@ -594,7 +594,7 @@
       "version": 1,
       "id": "legumes",
       "origin": "weekly",
-      "updatedAt": "2026-12-05T20:44:14.791Z",
+      "updatedAt": "2026-12-09T00:24:42.210Z",
       "items": [
         {
           "label": "Brocoli",
@@ -1006,7 +1006,7 @@
       "version": 1,
       "id": "fruits",
       "origin": "weekly",
-      "updatedAt": "2026-12-05T20:44:14.791Z",
+      "updatedAt": "2026-12-09T00:24:42.210Z",
       "items": [
         {
           "label": "Pommes",
@@ -1409,7 +1409,7 @@
       "version": 1,
       "id": "laitiers",
       "origin": "weekly",
-      "updatedAt": "2026-12-05T20:44:14.791Z",
+      "updatedAt": "2026-12-09T00:24:42.210Z",
       "items": [
         {
           "label": "Cheddar",
@@ -1795,7 +1795,7 @@
       "version": 1,
       "id": "vegetal",
       "origin": "weekly",
-      "updatedAt": "2026-12-05T20:44:14.791Z",
+      "updatedAt": "2026-12-09T00:24:42.210Z",
       "items": [
         {
           "label": "Tofu nature",
